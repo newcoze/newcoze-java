@@ -59,7 +59,6 @@
                     <excludes>
                         <exclude>**/client/**/*</exclude>
                         <exclude>**/BaseCallbackHandler.java</exclude>
-                        <exclude>**/WebsocketsChatCallbackHandler.java</exclude>
                         <exclude>**/WebsocketsAudioTranscriptionsCallbackHandler.java</exclude>
                         <exclude>**/WebsocketsAudioSpeechCallbackHandler.java</exclude>
                     </excludes>

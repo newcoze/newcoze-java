@@ -1,8 +1,8 @@
 package example.service;
 
-import com.coze.openapi.client.bots.RetrieveBotReq;
-import com.coze.openapi.client.bots.RetrieveBotResp;
-import com.coze.openapi.client.bots.model.Bot;
+import com.coze.openapi.client.common.pagination.PageResp;
+import com.coze.openapi.client.workspace.ListWorkspaceReq;
+import com.coze.openapi.client.workspace.model.Workspace;
 import com.coze.openapi.service.auth.TokenAuth;
 import com.coze.openapi.service.service.CozeAPI;
 
@@ -20,22 +20,20 @@ public class SetRequestTimeoutExample {
             .connectTimeout(2000)
             .build();
 
-    String botID = System.getenv("COZE_BOT_ID");
-
     /*
-     * retrieve a bot
+     * list workspaces
      * */
-    RetrieveBotReq req =
-        RetrieveBotReq.builder()
-            .botID(botID)
-            // when the developer want to request, they are able to sent request timout for any
-            // request
+    ListWorkspaceReq req =
+        ListWorkspaceReq.builder()
+            .pageNum(1)
+            .pageSize(10)
+            // when the developer wants to send a request, they are able to set request timeout for
+            // any request
             .connectTimeout(1000)
             .readTimeout(3000)
             .build();
-    RetrieveBotResp botInfo = coze.bots().retrieve(req);
-    Bot bot = botInfo.getBot();
-    System.out.println(bot);
-    System.out.println(botInfo.getLogID());
+    PageResp<Workspace> workspaces = coze.workspaces().list(req);
+    System.out.println(workspaces.getItems());
+    System.out.println(workspaces.getLogID());
   }
 }

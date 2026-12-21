@@ -41,7 +41,7 @@ class ConversationServiceTest {
   @Test
   void testCreate() throws Exception {
     // 准备测试数据
-    CreateConversationReq req = CreateConversationReq.builder().botID("test_bot_id").build();
+    CreateConversationReq req = CreateConversationReq.builder().build();
 
     Conversation conversation = Conversation.builder().id("conv_id").build();
 
@@ -70,9 +70,7 @@ class ConversationServiceTest {
   @Test
   void testList() throws Exception {
     // 准备测试数据
-    String botId = "test_bot_id";
-    ListConversationReq req =
-        ListConversationReq.builder().botID(botId).pageNum(1).pageSize(10).build();
+    ListConversationReq req = ListConversationReq.builder().pageNum(1).pageSize(10).build();
 
     List<Conversation> conversations =
         Arrays.asList(
@@ -95,8 +93,7 @@ class ConversationServiceTest {
 
     // 创建 mock Call 对象
     Call<BaseResponse<ListConversationResp>> call = mock(Call.class);
-    when(conversationAPI.list(eq(botId), eq(1), eq(10), any(ListConversationReq.class)))
-        .thenReturn(call);
+    when(conversationAPI.list(eq(1), eq(10), any(ListConversationReq.class))).thenReturn(call);
     when(call.execute()).thenReturn(Response.success(baseResponse, Utils.getCommonHeader()));
 
     // 执行测试

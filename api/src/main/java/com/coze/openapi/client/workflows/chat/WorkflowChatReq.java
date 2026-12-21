@@ -35,14 +35,6 @@ public class WorkflowChatReq extends BaseReq {
   @JsonProperty("parameters")
   private Map<String, Object> parameters;
 
-  // The ID of the app that the API interacts with.
-  @JsonProperty("app_id")
-  private String appID;
-
-  // The ID of the bot that the API interacts with.
-  @JsonProperty("bot_id")
-  private String botID;
-
   // Indicate which conversation the chat is taking place in.
   @JsonProperty("conversation_id")
   private String conversationID;

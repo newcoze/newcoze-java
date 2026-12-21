@@ -2,7 +2,7 @@ package com.coze.openapi.client.workflows.run.model;
 
 import java.util.Map;
 
-import com.coze.openapi.client.chat.model.ChatUsage;
+import com.coze.openapi.client.common.ChatUsage;
 import com.coze.openapi.service.utils.Utils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 

@@ -11,15 +11,12 @@ import com.coze.openapi.api.*;
 import com.coze.openapi.service.auth.Auth;
 import com.coze.openapi.service.config.Consts;
 import com.coze.openapi.service.service.audio.AudioService;
-import com.coze.openapi.service.service.bots.BotService;
-import com.coze.openapi.service.service.chat.ChatService;
 import com.coze.openapi.service.service.commerce.CommerceService;
 import com.coze.openapi.service.service.common.CozeLoggerFactory;
 import com.coze.openapi.service.service.connector.ConnectorService;
 import com.coze.openapi.service.service.conversation.ConversationService;
 import com.coze.openapi.service.service.dataset.DatasetService;
 import com.coze.openapi.service.service.file.FileService;
-import com.coze.openapi.service.service.template.TemplateService;
 import com.coze.openapi.service.service.variable.VariablesService;
 import com.coze.openapi.service.service.websocket.WebsocketsClient;
 import com.coze.openapi.service.service.workflow.WorkflowService;
@@ -41,14 +38,11 @@ public class CozeAPI {
   private final ExecutorService executorService;
   private final Auth auth;
   private final WorkspaceService workspaceAPI;
-  private final BotService botAPI;
   private final ConversationService conversationAPI;
   private final FileService fileAPI;
   private final DatasetService datasetAPI;
   private final WorkflowService workflowAPI;
-  private final ChatService chatAPI;
   private final AudioService audioAPI;
-  private final TemplateService templateAPI;
   private final WebsocketsClient websocket;
   private final CommerceService commerceAPI;
   private final VariablesService variablesAPI;
@@ -59,14 +53,11 @@ public class CozeAPI {
       ExecutorService executorService,
       Auth auth,
       WorkspaceService workspaceAPI,
-      BotService botAPI,
       ConversationService conversationAPI,
       FileService fileAPI,
       DatasetService knowledgeAPI,
       WorkflowService workflowAPI,
-      ChatService chatAPI,
       AudioService audioAPI,
-      TemplateService templateAPI,
       WebsocketsClient websocket,
       CommerceService commerceAPI,
       VariablesService variablesAPI,
@@ -75,14 +66,11 @@ public class CozeAPI {
     this.executorService = executorService;
     this.auth = auth;
     this.workspaceAPI = workspaceAPI;
-    this.botAPI = botAPI;
     this.conversationAPI = conversationAPI;
     this.fileAPI = fileAPI;
     this.datasetAPI = knowledgeAPI;
     this.workflowAPI = workflowAPI;
-    this.chatAPI = chatAPI;
     this.audioAPI = audioAPI;
-    this.templateAPI = templateAPI;
     this.websocket = websocket;
     this.commerceAPI = commerceAPI;
     this.variablesAPI = variablesAPI;
@@ -91,10 +79,6 @@ public class CozeAPI {
 
   public WorkspaceService workspaces() {
     return this.workspaceAPI;
-  }
-
-  public BotService bots() {
-    return this.botAPI;
   }
 
   public ConversationService conversations() {
@@ -113,16 +97,8 @@ public class CozeAPI {
     return this.workflowAPI;
   }
 
-  public ChatService chat() {
-    return this.chatAPI;
-  }
-
   public AudioService audio() {
     return this.audioAPI;
-  }
-
-  public TemplateService templates() {
-    return this.templateAPI;
   }
 
   public WebsocketsClient websockets() {
@@ -203,7 +179,6 @@ public class CozeAPI {
       Retrofit retrofit = defaultRetrofit(client, mapper, this.baseURL);
       ExecutorService executorService = client.dispatcher().executorService();
       WorkspaceService workspaceAPI = new WorkspaceService(retrofit.create(WorkspaceAPI.class));
-      BotService botAPI = new BotService(retrofit.create(BotAPI.class));
       ConversationService conversationAPI =
           new ConversationService(
               retrofit.create(ConversationAPI.class),
@@ -219,15 +194,12 @@ public class CozeAPI {
               retrofit.create(WorkflowRunAPI.class),
               retrofit.create(WorkflowRunHistoryAPI.class),
               retrofit.create(WorkflowChatAPI.class));
-      ChatService chatAPI =
-          new ChatService(retrofit.create(ChatAPI.class), retrofit.create(ChatMessageAPI.class));
       AudioService audioAPI =
           new AudioService(
               retrofit.create(AudioVoiceAPI.class),
               retrofit.create(AudioRoomAPI.class),
               retrofit.create(AudioSpeechAPI.class),
               retrofit.create(AudioTranscriptionAPI.class));
-      TemplateService templateAPI = new TemplateService(retrofit.create(TemplateAPI.class));
       WebsocketsClient websocket =
           new WebsocketsClient(
               this.client, Strings.replace(this.baseURL, "https://api", "wss://ws"));
@@ -242,14 +214,11 @@ public class CozeAPI {
           executorService,
           this.auth,
           workspaceAPI,
-          botAPI,
           conversationAPI,
           fileAPI,
           knowledgeAPI,
           workflowAPI,
-          chatAPI,
           audioAPI,
-          templateAPI,
           websocket,
           commerceAPI,
           variablesAPI,

@@ -31,13 +31,15 @@ public class CozeAPITest {
 
     assertNotNull(api);
     assertNotNull(api.workspaces());
-    assertNotNull(api.bots());
     assertNotNull(api.conversations());
     assertNotNull(api.files());
     assertNotNull(api.datasets());
     assertNotNull(api.workflows());
-    assertNotNull(api.chat());
     assertNotNull(api.audio());
+    assertNotNull(api.websockets());
+    assertNotNull(api.commerces());
+    assertNotNull(api.variables());
+    assertNotNull(api.connectors());
   }
 
   @Test

@@ -61,9 +61,6 @@ public class Message {
   @JsonProperty("section_id")
   private String sectionId;
 
-  @JsonProperty("bot_id")
-  private String botId;
-
   @JsonProperty("chat_id")
   private String chatId;
 

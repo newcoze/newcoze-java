@@ -44,7 +44,7 @@ public class ConversationService {
 
   /*
       Create a conversation.
-      Conversation is an interaction between a bot and a user, including one or more messages.
+      Conversation is a session of messages.
 
       docs en: https://www.coze.com/docs/developer_guides/create_conversation
       docs zh: https://www.coze.cn/docs/developer_guides/create_conversation
@@ -62,20 +62,18 @@ public class ConversationService {
   }
 
   public PageResp<Conversation> list(ListConversationReq req) {
-    if (req == null || req.getBotID() == null) {
-      throw new IllegalArgumentException("botID is required");
+    if (req == null) {
+      throw new IllegalArgumentException("req is required");
     }
 
     Integer pageNum = req.getPageNum();
     Integer pageSize = req.getPageSize();
-    String botID = req.getBotID();
 
     // 创建分页获取器
     PageFetcher<Conversation> pageFetcher =
         request -> {
           ListConversationResp resp =
-              Utils.execute(api.list(botID, request.getPageNum(), request.getPageSize(), req))
-                  .getData();
+              Utils.execute(api.list(request.getPageNum(), request.getPageSize(), req)).getData();
 
           return PageResponse.<Conversation>builder()
               .hasMore(resp.isHasMore())

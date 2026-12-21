@@ -22,13 +22,7 @@ public class VariablesService {
     }
 
     return Utils.execute(
-            VariablesAPI.retrieve(
-                req.getAppID(),
-                req.getBotID(),
-                req.getConnectorID(),
-                req.getConnectorUID(),
-                keywords,
-                req))
+            VariablesAPI.retrieve(req.getConnectorID(), req.getConnectorUID(), keywords, req))
         .getData();
   }
 

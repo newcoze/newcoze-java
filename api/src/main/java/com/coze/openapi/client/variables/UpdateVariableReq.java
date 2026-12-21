@@ -15,12 +15,6 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class UpdateVariableReq extends BaseReq {
-  @JsonProperty("app_id")
-  private String appID;
-
-  @JsonProperty("bot_id")
-  private String botID;
-
   @JsonProperty("connector_id")
   @Builder.Default
   private String connectorID = "1024";

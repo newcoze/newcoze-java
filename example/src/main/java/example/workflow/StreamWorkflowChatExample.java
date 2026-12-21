@@ -4,8 +4,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.coze.openapi.client.chat.model.ChatEvent;
-import com.coze.openapi.client.chat.model.ChatEventType;
+import com.coze.openapi.client.common.ChatEvent;
+import com.coze.openapi.client.common.ChatEventType;
 import com.coze.openapi.client.connversations.message.model.Message;
 import com.coze.openapi.client.workflows.chat.WorkflowChatReq;
 import com.coze.openapi.service.auth.TokenAuth;
@@ -28,7 +28,6 @@ public class StreamWorkflowChatExample {
             .build();
 
     String workflowID = System.getenv("WORKFLOW_ID");
-    String appID = System.getenv("COZE_APP_ID");
     /*
      * stream workflow chat
      */
@@ -37,7 +36,6 @@ public class StreamWorkflowChatExample {
     WorkflowChatReq req =
         WorkflowChatReq.builder()
             .workflowID(workflowID)
-            .appID(appID)
             .parameters(data)
             .additionalMessages(
                 Collections.singletonList(Message.buildUserQuestionText("who are you")))

@@ -32,10 +32,4 @@ public class CreateConversationReq extends BaseReq {
   * */
   @JsonProperty("meta_data")
   private Map<String, String> metaData;
-
-  /*
-   * Bind and isolate conversation on different bots.
-   * */
-  @JsonProperty("bot_id")
-  private String botID;
 }

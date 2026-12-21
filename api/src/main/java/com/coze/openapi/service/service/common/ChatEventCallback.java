@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.coze.openapi.client.chat.model.ChatEvent;
+import com.coze.openapi.client.common.ChatEvent;
 
 import io.reactivex.FlowableEmitter;
 

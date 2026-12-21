@@ -15,8 +15,6 @@ public class ConversationsListExample {
     String token = System.getenv("COZE_API_TOKEN");
     TokenAuth authCli = new TokenAuth(token);
 
-    String botID = System.getenv("COZE_BOT_ID");
-
     // Init the Coze client through the access_token.
     CozeAPI coze =
         new CozeAPI.Builder()
@@ -24,10 +22,10 @@ public class ConversationsListExample {
             .auth(authCli)
             .readTimeout(10000)
             .build();
-    ;
 
     // you can use iterator to automatically retrieve next page
-    PageResp<Conversation> conversations = coze.conversations().list(ListConversationReq.of(botID));
+    PageResp<Conversation> conversations =
+        coze.conversations().list(ListConversationReq.builder().build());
     Iterator<Conversation> iter = conversations.getIterator();
     iter.forEachRemaining(System.out::println);
 

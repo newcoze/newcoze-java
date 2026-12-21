@@ -1,6 +1,6 @@
 package com.coze.openapi.client.workflows.run.model;
 
-import com.coze.openapi.client.chat.model.ChatUsage;
+import com.coze.openapi.client.common.ChatUsage;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;
@@ -24,13 +24,9 @@ public class WorkflowRunHistory {
   @JsonProperty("execute_status")
   private WorkflowExecuteStatus executeStatus;
 
-  /** The Bot ID specified when executing the workflow. Returns 0 if no Bot ID was specified. */
-  @JsonProperty("bot_id")
-  private String botID;
-
   /**
-   * The release connector ID of the agent. By default, only the Agent as API connector is
-   * displayed, and the connector ID is 1024.
+   * The release connector ID of the workflow. By default, only the API connector is displayed, and
+   * the connector ID is 1024.
    */
   @JsonProperty("connector_id")
   private String connectorID;

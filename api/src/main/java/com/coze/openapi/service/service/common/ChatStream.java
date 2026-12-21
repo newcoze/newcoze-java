@@ -1,6 +1,6 @@
 package com.coze.openapi.service.service.common;
 
-import com.coze.openapi.client.chat.model.ChatEvent;
+import com.coze.openapi.client.common.ChatEvent;
 
 import io.reactivex.BackpressureStrategy;
 import io.reactivex.Flowable;

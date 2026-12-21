@@ -32,13 +32,6 @@ public class RunWorkflowReq extends BaseReq {
   private Map<String, Object> parameters;
 
   /*
-   * The associated Bot ID required for some workflow executions,
-   * such as workflows with database nodes, variable nodes, etc.
-   * */
-  @JsonProperty("bot_id")
-  private String botID;
-
-  /*
    *  Used to specify some additional fields in the format of Map[String][String]
    * */
   @JsonProperty("ext")
@@ -49,10 +42,4 @@ public class RunWorkflowReq extends BaseReq {
    * */
   @JsonProperty("is_async")
   private Boolean isAsync;
-
-  /*
-   * The application ID where the workflow is located.
-   * */
-  @JsonProperty("app_id")
-  private String appID;
 }

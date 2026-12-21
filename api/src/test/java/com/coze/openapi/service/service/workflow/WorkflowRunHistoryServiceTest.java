@@ -15,8 +15,8 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.coze.openapi.api.WorkflowRunHistoryAPI;
-import com.coze.openapi.client.chat.model.ChatUsage;
 import com.coze.openapi.client.common.BaseResponse;
+import com.coze.openapi.client.common.ChatUsage;
 import com.coze.openapi.client.workflows.run.RetrieveRunHistoryReq;
 import com.coze.openapi.client.workflows.run.RetrieveRunHistoryResp;
 import com.coze.openapi.client.workflows.run.model.WorkflowRunHistory;

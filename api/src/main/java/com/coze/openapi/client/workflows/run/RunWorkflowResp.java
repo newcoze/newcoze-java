@@ -1,7 +1,7 @@
 package com.coze.openapi.client.workflows.run;
 
-import com.coze.openapi.client.chat.model.ChatUsage;
 import com.coze.openapi.client.common.BaseResponse;
+import com.coze.openapi.client.common.ChatUsage;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.*;

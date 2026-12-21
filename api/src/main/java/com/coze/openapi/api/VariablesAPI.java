@@ -17,8 +17,6 @@ public interface VariablesAPI {
   @Headers({"Content-Type: application/json"})
   @GET("/v1/variables")
   Call<BaseResponse<RetrieveVariableResp>> retrieve(
-      @Query("app_id") String appID,
-      @Query("bot_id") String botID,
       @Query("connector_id") String connectorID,
       @Query("connector_uid") String connectorUID,
       @Query("keywords") String keywords,

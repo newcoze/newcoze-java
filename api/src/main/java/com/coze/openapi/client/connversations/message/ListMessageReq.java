@@ -44,7 +44,4 @@ public class ListMessageReq extends BaseReq {
   @JsonProperty("limit")
   @Builder.Default
   private Integer limit = 20;
-
-  @JsonProperty("bot_id")
-  private String botID;
 }

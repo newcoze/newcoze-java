@@ -23,7 +23,6 @@ public interface ConversationAPI {
   @Headers({"Content-Type: application/json"})
   @GET("/v1/conversations")
   Call<BaseResponse<ListConversationResp>> list(
-      @Query("bot_id") String botID,
       @Query("page_num") Integer pageNum,
       @Query("page_size") Integer pageSize,
       @Tag BaseReq baseReq);

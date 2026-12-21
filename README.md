@@ -45,33 +45,25 @@ dependencies {
 | oauth by pkce flow            | [PKCEOauthExample.java](example/src/main/java/example/auth/PKCEOAuthExample.java)                           |
 | oauth by device flow          | [DevicesOAuthExample.java](example/src/main/java/example/auth/DeviceOAuthExample.java)                      |
 | handle auth exception         | [HandlerExceptionExample.java](example/src/main/java/example/auth/HandlerExceptionExample.java)             |
-| bot create, publish and chat  | [PublishBotExample.java](example/src/main/java/example/bot/BotPublishExample.java)                          |
-| get bot and bot list          | [GetBotExample.java](example/src/main/java/example/bot/BotRetrieveExample.java)                             |
-| non-stream chat               | [ChatExample.java](example/src/main/java/example/chat/ChatExample.java)                                     |
-| steam chat                    | [StreamChatExample.java](example/src/main/java/example/chat/StreamChatExample.java)                         |
-| chat with local plugin        | [SubmitToolOutputExample.java](example/src/main/java/example/chat/SubmitToolOutputExample.java)             |
-| chat with image               | [ChatWithImageExample.java](example/src/main/java/example/chat/ChatWithImageExample.java)                   |
-| non-stream workflow chat      | [RunWorkflowExample.java](example/src/main/java/example/workflow/RunWorkflowExample.java)                   |
-| stream workflow chat          | [StreamWorkflowExample.java](example/src/main/java/example/workflow/StreamWorkflowExample.java)             |
+| non-stream workflow run       | [RunWorkflowExample.java](example/src/main/java/example/workflow/RunWorkflowExample.java)                   |
+| stream workflow run           | [StreamWorkflowExample.java](example/src/main/java/example/workflow/StreamWorkflowExample.java)             |
 | stream workflow chat with rx  | [StreamWorkflowChatExample.java](example/src/main/java/example/workflow/StreamWorkflowChatExample.java)    |
 | async workflow run            | [AsyncRunWorkflowExample.java](example/src/main/java/example/workflow/AsyncRunWorkflowExample.java)         |
 | conversation                  | [CreateConversationExample.java](example/src/main/java/example/conversation/ConversationCreateExample.java) |
 | list conversation             | [ListConversationsExample.java](example/src/main/java/example/conversation/ConversationsListExample.java)   |
 | workspace                     | [ListWorkspaceExample.java](example/src/main/java/example/workspace/WorkspaceListExample.java)              |
-| create update delete message  | [ListWorkspaceExample.java](example/src/main/java/example/conversation/message/MessageCrudExample.java)     |
-| list message                  | [ListWorkspaceExample.java](example/src/main/java/example/conversation/message/MessageListExample.java)     |
+| create update delete message  | [MessageCrudExample.java](example/src/main/java/example/conversation/message/MessageCrudExample.java)       |
+| list message                  | [MessageListExample.java](example/src/main/java/example/conversation/message/MessageListExample.java)       |
 | create update delete document | [DocumentCrudExample.java](example/src/main/java/example/datasets/document/DocumentCrudExample.java)        |
 | list document                 | [DocumentListExample.java](example/src/main/java/example/datasets/document/DocumentListExample.java)        |
 | create update delete dataset  | [DatasetCrudExample.java](example/src/main/java/example/datasets/DatasetCrudExample.java)                   |
 | list dataset                  | [DatasetListExample.java](example/src/main/java/example/datasets/DatasetListExample.java)                   |
 | update image caption          | [ImageCrudExample.java](example/src/main/java/example/datasets/image/ImageCrudExample.java)                 |
 | list image                    | [ImageListExample.java](example/src/main/java/example/datasets/image/ImageListExample.java)                 |
-| duplicate template           | [TemplateDuplicateExample.java](example/src/main/java/example/template/TemplateDuplicateExample.java)      |
 | initial client                | [InitServiceExample.java](example/src/main/java/example/service/InitClientExample.java)                     |
 | how to handle exception       | [HandlerExceptionExample.java](example/src/main/java/example/service/HandlerExceptionExample.java)          |
 | get request log id            | [GetLogExample.java](example/src/main/java/example/service/GetLogExample.java)                              |
 | set timeout                   | [SetRequestTimeoutExample.java](example/src/main/java/example/service/SetRequestTimeoutExample.java)        |
-| websocket chat              | [ChatExample.java](example/src/main/java/example/websocket/chat/ChatExample.java)                           |
 | websocket speech synthesis  | [WebsocketAudioSpeechExample.java](example/src/main/java/example/websocket/audio/speech/WebsocketAudioSpeechExample.java) |
 | websocket transcription     | [WebsocketTranscriptionsExample.java](example/src/main/java/example/websocket/audio/transcriptions/WebsocketTranscriptionsExample.java) |
 
@@ -101,144 +93,10 @@ public void example() {
 }
 ```
 
-### Chat
-
-First, create a bot instance in Coze. The bot ID is the last number in the web link URL.
-
-#### Non-Stream Chat
-
-The SDK provides a convenient wrapper function for non-streaming chat operations. It handles polling and message retrieval automatically. Use createAndPoll to simplify the process:
-
-```java
-public void example() throws Exception {
-    String token = System.getenv("COZE_API_TOKEN");
-    String botID = System.getenv("PUBLISHED_BOT_ID");
-    String uid = System.getenv("USER_ID");
-    CozeAPI coze = new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(new TokenAuth(token))
-            .readTimeout(10000)
-            .build();
-    ChatReq req = ChatReq.builder()
-                         .botID(botID)
-                         .userID(uid)
-                         .messages(Collections.singletonList(Message.buildUserQuestionText("What can you do?")))
-                         .build();
-    ChatPoll chat = coze.chat().createAndPoll(req);
-    for (Message message : chat.messages) {
-        System.out.println(message.content);
-    }
-    if (chat.chat.status == ChatStatus.COMPLETED) {
-        System.out.println("token usage:" + chat.chat.usage.tokenCount);
-    }
-}
-
-```
-
-
-#### Stream Chat 
-
-Use coze.chat.stream() to create a streaming chat session. This returns a Chat Iterator that you can use to process chat events as they arrive:
-
-```java
-
-public void example() {
-    String token = System.getenv("COZE_API_TOKEN");
-    String botID = System.getenv("PUBLISHED_BOT_ID");
-    String userID = System.getenv("USER_ID");
-    TokenAuth authCli = new TokenAuth(token);
-    CozeAPI coze = new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(authCli)
-            .build();
-    ChatReq req = ChatReq.builder()
-            .botID(botID)
-            .userID(userID)
-            .messages(Collections.singletonList(Message.buildUserQuestionText("What can you do?")))
-            .build();
-    Flowable<ChatEvent> resp = coze.chat().stream(req);
-    resp.blockingForEach(event -> {
-        if (ChatEventType.CONVERSATION_MESSAGE_DELTA.equals(event.getEvent())) {
-            System.out.print(event.getMessage().getContent());
-        }
-        if (ChatEventType.CONVERSATION_CHAT_COMPLETED.equals(event.getEvent())) {
-            System.out.println("Token usage:" + event.getChat().getUsage().getTokenCount());
-        }
-    });
-}
-
-```
-
-### Bots
-
-The SDK enables you to programmatically create, update, publish and list bots:
-
-```java
-public void example() {
-    // Get an access_token through personal access token or oauth.
-    String token = System.getenv("COZE_API_TOKEN");
-    TokenAuth authCli = new TokenAuth(token);
-    // Init the Coze client through the access_token.
-    CozeAPI coze = new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(authCli)
-            .build();
-    /*
-    * step one, create a bot
-    * */
-    String workspaceID = System.getenv("WORKSPACE_ID");
-    // set the prompt of your bot
-    BotPromptInfo promptInfo = new BotPromptInfo("your prompt");
-    // set the onboarding info of your bot
-    BotOnboardingInfo onboardingInfo = BotOnboardingInfo.builder()
-            .prologue("the prologue of your bot")
-            .suggestedQuestions(Arrays.asList("question 1", "question 2"))
-            .build();
-    // Call the upload file interface to get the avatar id.
-    String avatarPath = "/path/avatar.jpg";
-    FileInfo avatarInfo = coze.files().upload(avatarPath);
-    // build the request
-    CreateBotReq createReq = CreateBotReq.builder()
-            .spaceID(workspaceID)
-            .description("the description of your bot")
-            .name("the name of your bot")
-            .promptInfo(promptInfo)
-            .onboardingInfo(onboardingInfo)
-            .iconFileID(avatarInfo.getID())
-            .build();
-    // Invoke the creation interface to create a bot in the draft status, and you can get the bot id.
-    String botID = coze.bots().create(createReq).getBotID();
-    /*
-     * step two, update the bot, you can update the bot after being created
-     * in this example, we will update the avatar of the bot
-     */
-    // Call the publishing interface to publish the bot on the api channel.
-    PublishBotResult updateResp = coze.bots().publish(PublishBotReq.of(botID));
-    /*
-     * step three, you can also modify the bot configuration and republish it.
-     * in this example, we will update the avatar of the bot
-     */
-    // set the onboarding info of your bot
-    // Call the upload file interface to get the avatar id.
-    String newAvatarPath = "/path/new_avatar.jpg";
-    FileInfo newAvatarInfo = coze.files().upload(newAvatarPath);
-    // build the request
-    UpdateBotReq updateReq = UpdateBotReq.builder()
-            .botID(botID)
-            .iconFileID(newAvatarInfo.getID())
-            .build();
-    // Invoke the update interface to update a bot, It means success that no exception has been thrown.
-    coze.bots().update(updateReq);
-    updateResp = coze.bots().publish(PublishBotReq.of(botID));
-}
-
-```
-
 ### Conversations 
 
 The SDK provides comprehensive conversation management capabilities, including:
 - Creating new conversations
-- Conducting chat sessions
 - Retrieving message history
 - Managing conversation state
 
@@ -314,7 +172,7 @@ public void example() {
 ### Files
 
 The SDK supports file and image uploads. You can use uploaded files for:
-- Bot avatars
+- Workflow inputs
 - Multimodal conversations 
 
 ```java
@@ -355,13 +213,13 @@ public static void main(String[] args) {
         .auth(authCli)
         .readTimeout(10000)
         .build();
-    String workflowID = System.getenv("WORKSPACE_ID");
+    String workflowID = System.getenv("WORKFLOW_ID");
     // if your workflow need input params, you can send them by map
     Map<String, Object> data = new HashMap<>();
     data.put("param name", "param values");
     RunWorkflowReq.RunWorkflowReqBuilder builder = RunWorkflowReq.builder();
     builder.workflowID(workflowID).parameters(data);
-    RunWorkflowResp resp = coze.workflows().runs().run(builder.build());
+    RunWorkflowResp resp = coze.workflows().runs().create(builder.build());
     System.out.println(resp);
 }
 ```
@@ -388,7 +246,7 @@ public static void main(String[] args) {
             .auth(authCli)
             .readTimeout(10000)
             .build();
-    String workflowID = System.getenv("WORKSPACE_ID");
+    String workflowID = System.getenv("WORKFLOW_ID");
     // if your workflow need input params, you can send them by map
     Map<String, Object> data = new HashMap<>();
     data.put("param name", "param values");
@@ -821,46 +679,7 @@ try {
 
 ### Streaming usage
 
-Bot chat and workflow run support running in streaming mode.
-
-chat streaming example:
-
-```java
-String token = System.getenv("COZE_API_TOKEN");
-String botID = System.getenv("PUBLISHED_BOT_ID");
-String userID = System.getenv("USER_ID");
-
-TokenAuth authCli = new TokenAuth(token);
-
-// Init the Coze client through the access_token.
-CozeAPI coze = new CozeAPI.Builder()
-        .baseURL(System.getenv("COZE_API_BASE"))
-        .auth(authCli)
-        .readTimeout(10000)
-        .build();;
-
-/*
- * Step one, create chat
- * Call the coze.chat().stream() method to create a chat. The create method is a streaming
- * chat and will return a Flowable ChatEvent. Developers should iterate the iterator to get
- * chat event and handle them.
- * */
-ChatReq req = ChatReq.builder()
-        .botID(botID)
-        .userID(userID)
-        .messages(Collections.singletonList(Message.buildUserQuestionText("What can you do?")))
-        .build();
-
-Flowable<ChatEvent> resp = coze.chat().stream(req);
-resp.blockingForEach(event -> {
-    if (ChatEventType.CONVERSATION_MESSAGE_DELTA.equals(event.getEvent())) {
-        System.out.print(event.getMessage().getContent());
-    }
-    if (ChatEventType.CONVERSATION_CHAT_COMPLETED.equals(event.getEvent())) {
-        System.out.println("Token usage:" + event.getChat().getUsage().getTokenCount());
-    }
-});
-```
+Workflow runs and workflow chat support running in streaming mode.
 
 workflow streaming example:
 
@@ -877,7 +696,7 @@ public void streamRun() {
             .readTimeout(10000)
             .build();
 
-    String workflowID = System.getenv("WORKSPACE_ID");
+    String workflowID = System.getenv("WORKFLOW_ID");
 
     // if your workflow need input params, you can send them by map
     Map<String, Object> data = new HashMap<>();
@@ -920,7 +739,7 @@ private void handleEvent(Flowable<WorkflowEvent> events, CozeAPI coze, String wo
 
 The result returned by all list interfaces is a paginator, which supports iteration.
 
-Take the example of listing the bots in a space to explain the three ways to use the paginator iterator:
+Take the example of listing conversations to explain how to use the paginator iterator:
 
 #### 1. Not using iterators
 
@@ -933,23 +752,21 @@ CozeAPI coze = new CozeAPI.Builder()
         .baseURL(System.getenv("COZE_API_BASE"))
         .auth(authCli)
         .readTimeout(10000)
-        .build();;
+        .build();
 
 Integer pageNum = 1;
-String workspaceID = System.getenv("WORKSPACE_ID");
-ListBotReq listBotReq = ListBotReq.builder()
-        .spaceID(workspaceID)
+ListConversationReq listReq = ListConversationReq.builder()
         .pageNum(pageNum)
         .pageSize(10)
         .build();
-PageResult<SimpleBot> botList = coze.bots().list(listBotReq);
+PageResp<Conversation> conversations = coze.conversations().list(listReq);
 
 // the api provides two ways for developers to turn pages for all paging interfaces.
 // 1. The first way is to let developers manually call the API to request the next page.
-while (botList.getHasMore()) {
+while (conversations.getHasMore()) {
     pageNum++;
-    listBotReq.setPageNum(pageNum);
-    botList = coze.bots().list(listBotReq);
+    listReq.setPageNum(pageNum);
+    conversations = coze.conversations().list(listReq);
 }
 
 // 2. The SDK encapsulates an iterator, which can be used to turn pages backward automatically.
@@ -967,20 +784,17 @@ CozeAPI coze = new CozeAPI.Builder()
         .baseURL(System.getenv("COZE_API_BASE"))
         .auth(authCli)
         .readTimeout(10000)
-        .build();;
+        .build();
 
 Integer pageNum = 1;
-String workspaceID = System.getenv("WORKSPACE_ID");
-ListBotReq listBotReq = ListBotReq.builder()
-        .spaceID(workspaceID)
+ListConversationReq listReq = ListConversationReq.builder()
         .pageNum(pageNum)
         .pageSize(10)
         .build();
-PageResult<SimpleBot> botList = coze.bots().list(listBotReq);
+PageResp<Conversation> conversations = coze.conversations().list(listReq);
 
-// the api provides two ways for developers to turn pages for all paging interfaces.
-// 1. The first way is to let developers manually call the API to request the next page.
-Iterator<SimpleBot> iterator = botList.getIterator();
+// 2. Iterate over all items using the built-in iterator.
+Iterator<Conversation> iterator = conversations.getIterator();
 while (iterator.hasNext()) {
     iterator.forEachRemaining(System.out::println);
 }
@@ -989,41 +803,10 @@ while (iterator.hasNext()) {
 
 ### WebSocket
 
-The SDK provides WebSocket interfaces for real-time chat, speech synthesis and speech transcription.
+The SDK provides WebSocket interfaces for speech synthesis and speech transcription.
 
 You can check the official documentation for more information:
 https://www.coze.cn/open/docs/guides/websocket_openapi
-
-#### WebSocket Chat
-
-WebSocket chat allows real-time communication with bots, including text and audio interactions:
-
-```java
-WebsocketChatClient client = coze.websocket()
-    .chat()
-    .create(new WebsocketChatCreateReq(botID, new CallbackHandler()));
-
-// Send audio data
-String audioData = "..."; // Base64 encoded audio data
-client.inputAudioBufferAppend(audioData);
-client.inputAudioBufferComplete();
-
-// Handle responses in callback
-class CallbackHandler extends WebsocketChatCallbackHandler {
-    // Handle text responses
-    @Override
-    public void onConversationMessageDelta(WebsocketChatClient client, ConversationMessageDeltaEvent event) {
-        System.out.printf("Received: %s\n", event.getData().getContent());
-    }
-
-    // Handle audio responses  
-    @Override
-    public void onConversationAudioDelta(WebsocketChatClient client, ConversationAudioDeltaEvent event) {
-        byte[] audioData = event.getData().getAudio();
-        // Process audio data...
-    }
-}
-```
 
 #### Speech Synthesis
 

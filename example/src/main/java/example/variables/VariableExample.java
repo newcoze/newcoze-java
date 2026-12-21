@@ -15,14 +15,12 @@ public class VariableExample {
 
   public static void main(String[] args) {
     CozeAPI coze = Utils.getCozeAPI();
-    String botID = System.getenv("PUBLISHED_BOT_ID");
     String uid = System.getenv("USER_ID");
     UpdateVariableResp resp =
         coze.variables()
             .update(
                 UpdateVariableReq.builder()
                     .connectorUID(uid)
-                    .botID(botID)
                     .data(
                         Collections.singletonList(
                             VariableValue.builder().keyword("key").value("value").build()))
@@ -30,8 +28,7 @@ public class VariableExample {
     System.out.println(resp);
 
     RetrieveVariableResp retrieveResp =
-        coze.variables()
-            .retrieve(RetrieveVariableReq.builder().connectorUID(uid).botID(botID).build());
+        coze.variables().retrieve(RetrieveVariableReq.builder().connectorUID(uid).build());
     System.out.println(retrieveResp);
 
     coze.shutdownExecutor();

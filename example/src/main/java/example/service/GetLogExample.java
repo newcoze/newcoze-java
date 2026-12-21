@@ -1,8 +1,9 @@
 package example.service;
 
-import com.coze.openapi.client.bots.RetrieveBotReq;
-import com.coze.openapi.client.bots.RetrieveBotResp;
+import com.coze.openapi.client.common.pagination.PageResp;
 import com.coze.openapi.client.exception.CozeApiException;
+import com.coze.openapi.client.workspace.ListWorkspaceReq;
+import com.coze.openapi.client.workspace.model.Workspace;
 import com.coze.openapi.service.auth.TokenAuth;
 import com.coze.openapi.service.service.CozeAPI;
 
@@ -25,7 +26,7 @@ public class GetLogExample {
             .build();
 
     try {
-      RetrieveBotResp resp = coze.bots().retrieve(RetrieveBotReq.of("botID"));
+      PageResp<Workspace> resp = coze.workspaces().list(ListWorkspaceReq.of(1, 10));
       /*
        * For all response objects, you can get the request logID by calling the getLogID method.
        */
