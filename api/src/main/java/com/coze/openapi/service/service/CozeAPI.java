@@ -7,25 +7,20 @@ import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 
-import com.coze.openapi.api.*;
+import com.coze.openapi.api.DatasetAPI;
+import com.coze.openapi.api.WorkflowAPI;
+import com.coze.openapi.api.WorkflowChatAPI;
+import com.coze.openapi.api.WorkflowRunAPI;
+import com.coze.openapi.api.WorkflowRunHistoryAPI;
 import com.coze.openapi.service.auth.Auth;
 import com.coze.openapi.service.config.Consts;
-import com.coze.openapi.service.service.audio.AudioService;
-import com.coze.openapi.service.service.commerce.CommerceService;
 import com.coze.openapi.service.service.common.CozeLoggerFactory;
-import com.coze.openapi.service.service.connector.ConnectorService;
-import com.coze.openapi.service.service.conversation.ConversationService;
 import com.coze.openapi.service.service.dataset.DatasetService;
-import com.coze.openapi.service.service.file.FileService;
-import com.coze.openapi.service.service.variable.VariablesService;
-import com.coze.openapi.service.service.websocket.WebsocketsClient;
 import com.coze.openapi.service.service.workflow.WorkflowService;
-import com.coze.openapi.service.service.workspace.WorkspaceService;
 import com.coze.openapi.service.utils.UserAgentInterceptor;
 import com.coze.openapi.service.utils.Utils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import io.jsonwebtoken.lang.Strings;
 import okhttp3.ConnectionPool;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
@@ -37,56 +32,20 @@ public class CozeAPI {
   private final String baseURL;
   private final ExecutorService executorService;
   private final Auth auth;
-  private final WorkspaceService workspaceAPI;
-  private final ConversationService conversationAPI;
-  private final FileService fileAPI;
   private final DatasetService datasetAPI;
   private final WorkflowService workflowAPI;
-  private final AudioService audioAPI;
-  private final WebsocketsClient websocket;
-  private final CommerceService commerceAPI;
-  private final VariablesService variablesAPI;
-  private final ConnectorService connectorAPI;
 
   private CozeAPI(
       String baseURL,
       ExecutorService executorService,
       Auth auth,
-      WorkspaceService workspaceAPI,
-      ConversationService conversationAPI,
-      FileService fileAPI,
-      DatasetService knowledgeAPI,
-      WorkflowService workflowAPI,
-      AudioService audioAPI,
-      WebsocketsClient websocket,
-      CommerceService commerceAPI,
-      VariablesService variablesAPI,
-      ConnectorService connectorAPI) {
+      DatasetService datasetAPI,
+      WorkflowService workflowAPI) {
     this.baseURL = baseURL;
     this.executorService = executorService;
     this.auth = auth;
-    this.workspaceAPI = workspaceAPI;
-    this.conversationAPI = conversationAPI;
-    this.fileAPI = fileAPI;
-    this.datasetAPI = knowledgeAPI;
+    this.datasetAPI = datasetAPI;
     this.workflowAPI = workflowAPI;
-    this.audioAPI = audioAPI;
-    this.websocket = websocket;
-    this.commerceAPI = commerceAPI;
-    this.variablesAPI = variablesAPI;
-    this.connectorAPI = connectorAPI;
-  }
-
-  public WorkspaceService workspaces() {
-    return this.workspaceAPI;
-  }
-
-  public ConversationService conversations() {
-    return this.conversationAPI;
-  }
-
-  public FileService files() {
-    return this.fileAPI;
   }
 
   public DatasetService datasets() {
@@ -95,26 +54,6 @@ public class CozeAPI {
 
   public WorkflowService workflows() {
     return this.workflowAPI;
-  }
-
-  public AudioService audio() {
-    return this.audioAPI;
-  }
-
-  public WebsocketsClient websockets() {
-    return this.websocket;
-  }
-
-  public CommerceService commerces() {
-    return this.commerceAPI;
-  }
-
-  public VariablesService variables() {
-    return this.variablesAPI;
-  }
-
-  public ConnectorService connectors() {
-    return this.connectorAPI;
   }
 
   public void shutdownExecutor() {
@@ -178,54 +117,16 @@ public class CozeAPI {
       ObjectMapper mapper = Utils.getMapper();
       Retrofit retrofit = defaultRetrofit(client, mapper, this.baseURL);
       ExecutorService executorService = client.dispatcher().executorService();
-      WorkspaceService workspaceAPI = new WorkspaceService(retrofit.create(WorkspaceAPI.class));
-      ConversationService conversationAPI =
-          new ConversationService(
-              retrofit.create(ConversationAPI.class),
-              retrofit.create(ConversationMessageAPI.class));
-      FileService fileAPI = new FileService(retrofit.create(FileAPI.class));
-      DatasetService knowledgeAPI =
-          new DatasetService(
-              retrofit.create(DatasetAPI.class),
-              retrofit.create(DatasetDocumentAPI.class),
-              retrofit.create(DatasetImageAPI.class));
+      DatasetService datasetAPI = new DatasetService(retrofit.create(DatasetAPI.class));
       WorkflowService workflowAPI =
           new WorkflowService(
+              retrofit.create(WorkflowAPI.class),
               retrofit.create(WorkflowRunAPI.class),
               retrofit.create(WorkflowRunHistoryAPI.class),
               retrofit.create(WorkflowChatAPI.class));
-      AudioService audioAPI =
-          new AudioService(
-              retrofit.create(AudioVoiceAPI.class),
-              retrofit.create(AudioRoomAPI.class),
-              retrofit.create(AudioSpeechAPI.class),
-              retrofit.create(AudioTranscriptionAPI.class));
-      WebsocketsClient websocket =
-          new WebsocketsClient(
-              this.client, Strings.replace(this.baseURL, "https://api", "wss://ws"));
-      CommerceService commerceAPI =
-          new CommerceService(
-              retrofit.create(CommerceBenefitLimitationAPI.class),
-              retrofit.create(CommerceBenefitBillAPI.class));
-      VariablesService variablesAPI = new VariablesService(retrofit.create(VariablesAPI.class));
-      ConnectorService connectorService = new ConnectorService(retrofit.create(ConnectorAPI.class));
-      return new CozeAPI(
-          this.baseURL,
-          executorService,
-          this.auth,
-          workspaceAPI,
-          conversationAPI,
-          fileAPI,
-          knowledgeAPI,
-          workflowAPI,
-          audioAPI,
-          websocket,
-          commerceAPI,
-          variablesAPI,
-          connectorService);
+      return new CozeAPI(this.baseURL, executorService, this.auth, datasetAPI, workflowAPI);
     }
 
-    // 确保加上了 Auth 拦截器
     private OkHttpClient parseClient(OkHttpClient client) {
       boolean hasAuthInterceptor = false;
       boolean hasTimeoutInterceptor = false;
@@ -262,9 +163,9 @@ public class CozeAPI {
           .connectionPool(new ConnectionPool(10, 5, TimeUnit.MINUTES))
           .readTimeout(readTimeout.toMillis(), TimeUnit.MILLISECONDS)
           .connectTimeout(connectTimeout.toMillis(), TimeUnit.MILLISECONDS)
-          .addInterceptor(new AuthenticationInterceptor(this.auth)) // 添加拦截器，在请求头中增加 token
-          .addInterceptor(new TimeoutInterceptor()) // 添加拦截器，设置超时时间
-          .addInterceptor(new UserAgentInterceptor()) // 添加拦截器，设置 user-agent
+          .addInterceptor(new AuthenticationInterceptor(this.auth))
+          .addInterceptor(new TimeoutInterceptor())
+          .addInterceptor(new UserAgentInterceptor())
           .build();
     }
 

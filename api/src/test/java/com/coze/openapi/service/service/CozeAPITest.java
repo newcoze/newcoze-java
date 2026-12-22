@@ -30,16 +30,11 @@ public class CozeAPITest {
     CozeAPI api = new CozeAPI.Builder().auth(auth).build();
 
     assertNotNull(api);
-    assertNotNull(api.workspaces());
-    assertNotNull(api.conversations());
-    assertNotNull(api.files());
     assertNotNull(api.datasets());
     assertNotNull(api.workflows());
-    assertNotNull(api.audio());
-    assertNotNull(api.websockets());
-    assertNotNull(api.commerces());
-    assertNotNull(api.variables());
-    assertNotNull(api.connectors());
+    assertNotNull(api.workflows().runs());
+    assertNotNull(api.workflows().runs().histories());
+    assertNotNull(api.workflows().chat());
   }
 
   @Test

@@ -14,14 +14,17 @@ import retrofit2.http.Tag;
 
 public interface WorkflowRunAPI {
 
-  @POST("/v1/workflow/run")
+  @POST("/v1/workflows/run")
   Call<RunWorkflowResp> run(@Body RunWorkflowReq req, @Tag BaseReq baseReq);
 
-  @POST("/v1/workflow/stream_run")
+  @POST("/v1/workflows/stream_run")
   @Streaming
   Call<ResponseBody> stream(@Body RunWorkflowReq req, @Tag BaseReq baseReq);
 
-  @POST("/v1/workflow/stream_resume")
+  @POST("/v1/workflows/resume")
+  Call<RunWorkflowResp> resume(@Body ResumeRunReq req, @Tag BaseReq baseReq);
+
+  @POST("/v1/workflows/stream_resume")
   @Streaming
-  Call<ResponseBody> resume(@Body ResumeRunReq req, @Tag BaseReq baseReq);
+  Call<ResponseBody> streamResume(@Body ResumeRunReq req, @Tag BaseReq baseReq);
 }

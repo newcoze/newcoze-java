@@ -1,6 +1,9 @@
 package com.coze.openapi.api;
 
 import com.coze.openapi.client.common.BaseReq;
+import com.coze.openapi.client.common.BaseResponse;
+import com.coze.openapi.client.workflows.chat.ClearChatContextReq;
+import com.coze.openapi.client.workflows.chat.ClearChatContextResp;
 import com.coze.openapi.client.workflows.chat.WorkflowChatReq;
 
 import okhttp3.ResponseBody;
@@ -14,4 +17,8 @@ public interface WorkflowChatAPI {
   @POST("/v1/workflows/chat")
   @Streaming
   Call<ResponseBody> stream(@Body WorkflowChatReq req, @Tag BaseReq baseReq);
+
+  @POST("/v1/workflows/chat/clear")
+  Call<BaseResponse<ClearChatContextResp>> clear(
+      @Body ClearChatContextReq req, @Tag BaseReq baseReq);
 }

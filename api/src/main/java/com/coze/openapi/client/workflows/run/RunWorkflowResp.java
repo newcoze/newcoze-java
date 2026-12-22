@@ -1,44 +1,42 @@
 package com.coze.openapi.client.workflows.run;
 
-import com.coze.openapi.client.common.BaseResponse;
+import com.coze.openapi.client.common.BaseResp;
 import com.coze.openapi.client.common.ChatUsage;
+import com.coze.openapi.client.workflows.run.model.WorkflowEventInterruptData;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 @Data
 @SuperBuilder
-@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
-public class RunWorkflowResp extends BaseResponse<String> {
-  /*
-  Execution ID of asynchronous execution. Only returned when the workflow is executed
-  asynchronously (is_async=true). You can use execute_id to call the Query Workflow
-  Asynchronous Execution Result API to obtain the final execution result of the workflow.
-  * */
-  @JsonProperty("execute_id")
-  private String executeID;
+public class RunWorkflowResp extends BaseResp {
+  @JsonProperty("code")
+  private Integer code;
 
-  /*
-  Workflow execution result, usually a JSON serialized string. In some scenarios, a
-  string with a non-JSON structure may be returned.
-  * */
+  @JsonProperty("msg")
+  private String msg;
+
   @JsonProperty("data")
   private String data;
 
+  @JsonProperty("execute_id")
+  private String executeID;
+
   @JsonProperty("debug_url")
-  private String debugURL;
+  private String debugUrl;
 
-  @JsonProperty("token")
-  private Integer token;
-
-  @JsonProperty("cost")
-  private String cost;
-
-  /** Token usage information for the workflow execution. */
   @JsonProperty("usage")
   private ChatUsage usage;
+
+  @JsonProperty("interrupt_data")
+  private WorkflowEventInterruptData interruptData;
 }

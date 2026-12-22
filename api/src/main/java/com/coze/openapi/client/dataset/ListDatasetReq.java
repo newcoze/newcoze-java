@@ -1,10 +1,9 @@
 package com.coze.openapi.client.dataset;
 
 import com.coze.openapi.client.common.BaseReq;
-import com.coze.openapi.client.dataset.document.model.DocumentFormatType;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -16,13 +15,9 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class ListDatasetReq extends BaseReq {
-  @JsonIgnore private String spaceID;
+  private String name;
+  private Integer formatType;
 
-  @JsonIgnore private String name;
-
-  @JsonIgnore private DocumentFormatType formatType;
-
-  @JsonIgnore private Integer pageNum;
-
-  @JsonIgnore private Integer pageSize;
+  @Builder.Default private Integer pageNum = 1;
+  @Builder.Default private Integer pageSize = 20;
 }

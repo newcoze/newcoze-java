@@ -2,7 +2,6 @@ package com.coze.openapi.client.common;
 
 import java.util.Map;
 
-import com.coze.openapi.client.connversations.message.model.Message;
 import com.coze.openapi.client.exception.CozeApiException;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -37,8 +36,7 @@ public class ChatEvent extends BaseResp {
       throw new CozeApiException(0, data, logID);
     }
     if (ChatEventType.CONVERSATION_MESSAGE_DELTA.equals(eventType)
-        || ChatEventType.CONVERSATION_MESSAGE_COMPLETED.equals(eventType)
-        || ChatEventType.CONVERSATION_AUDIO_DELTA.equals(eventType)) {
+        || ChatEventType.CONVERSATION_MESSAGE_COMPLETED.equals(eventType)) {
       return ChatEvent.builder()
           .event(eventType)
           .message(Message.fromJson(data))

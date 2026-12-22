@@ -13,33 +13,21 @@ import lombok.NonNull;
 import lombok.experimental.SuperBuilder;
 
 @Data
-@EqualsAndHashCode(callSuper = true)
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class RunWorkflowReq extends BaseReq {
-  /*
-   * The ID of the workflow, which should have been published.
-   * */
-  @NonNull
   @JsonProperty("workflow_id")
+  @NonNull
   private String workflowID;
 
-  /*
-   * Input parameters and their values for the starting node of the workflow. You can view the
-   * list of parameters on the arrangement page of the specified workflow.
-   * */
+  @JsonProperty("parameters")
   private Map<String, Object> parameters;
 
-  /*
-   *  Used to specify some additional fields in the format of Map[String][String]
-   * */
-  @JsonProperty("ext")
-  private Map<String, String> ext;
-
-  /*
-   * Whether to run asynchronously.
-   * */
   @JsonProperty("is_async")
   private Boolean isAsync;
+
+  @JsonProperty("workflow_version")
+  private String workflowVersion;
 }
