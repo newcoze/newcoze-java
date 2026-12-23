@@ -3,10 +3,12 @@ package example.workflow;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.coze.openapi.client.workflows.run.RunWorkflowReq;
-import com.coze.openapi.client.workflows.run.RunWorkflowResp;
-import com.coze.openapi.service.auth.TokenAuth;
-import com.coze.openapi.service.service.CozeAPI;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowReq;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowResp;
+import com.newcoze.openapi.service.auth.TokenAuth;
+import com.newcoze.openapi.service.service.NewcozeAPI;
+
+import example.example_utils.Utils;
 
 /*
 This example describes how to use the workflow interface to chat.
@@ -15,16 +17,12 @@ public class RunWorkflowExample {
 
   public static void main(String[] args) {
     // Get an access_token through personal access token or oauth.
-    String token = System.getenv("COZE_API_TOKEN");
+    String token = System.getenv("NEWCOZE_API_TOKEN");
     TokenAuth authCli = new TokenAuth(token);
 
-    // Init the Coze client through the access_token.
-    CozeAPI coze =
-        new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(authCli)
-            .readTimeout(10000)
-            .build();
+    // Init the Newcoze client through the space API key.
+    NewcozeAPI client =
+        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
     ;
 
     String workflowID = System.getenv("WORKFLOW_ID");
@@ -34,7 +32,7 @@ public class RunWorkflowExample {
     data.put("param name", "param values");
     RunWorkflowReq req = RunWorkflowReq.builder().workflowID(workflowID).parameters(data).build();
 
-    RunWorkflowResp resp = coze.workflows().runs().create(req);
+    RunWorkflowResp resp = client.workflows().runs().create(req);
     System.out.println(resp);
   }
 }

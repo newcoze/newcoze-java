@@ -1,19 +1,21 @@
 package example.example_utils;
 
-import com.coze.openapi.service.auth.TokenAuth;
-import com.coze.openapi.service.config.Consts;
-import com.coze.openapi.service.service.CozeAPI;
+import com.newcoze.openapi.service.auth.TokenAuth;
+import com.newcoze.openapi.service.service.NewcozeAPI;
 
 public class Utils {
-  public static CozeAPI getCozeAPIFromEnv() {
-    String token = System.getenv("NEWCOZE_API_TOKEN");
-    if (token == null || token.isEmpty()) {
-      token = System.getenv("COZE_API_TOKEN");
-    }
+  /** The SDK does not embed any endpoint: the base url has to be set explicitly. */
+  public static String getBaseURL() {
     String baseURL = System.getenv("NEWCOZE_API_BASE");
     if (baseURL == null || baseURL.isEmpty()) {
-      baseURL = Consts.COZE_CN_BASE_URL;
+      throw new IllegalArgumentException(
+          "NEWCOZE_API_BASE is required: the SDK does not embed any endpoint");
     }
-    return new CozeAPI.Builder().auth(new TokenAuth(token)).baseURL(baseURL).build();
+    return baseURL;
+  }
+
+  public static NewcozeAPI getNewcozeAPIFromEnv() {
+    String token = System.getenv("NEWCOZE_API_TOKEN");
+    return new NewcozeAPI.Builder().auth(new TokenAuth(token)).baseURL(getBaseURL()).build();
   }
 }

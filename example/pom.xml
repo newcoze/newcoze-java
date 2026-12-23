@@ -5,17 +5,17 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.coze</groupId>
-        <artifactId>coze</artifactId>
+        <groupId>com.newcoze</groupId>
+        <artifactId>newcoze</artifactId>
         <version>0.1.0</version>
     </parent>
 
-    <artifactId>coze-example</artifactId>
+    <artifactId>newcoze-example</artifactId>
 
     <dependencies>
         <dependency>
-            <groupId>com.coze</groupId>
-            <artifactId>coze-api</artifactId>
+            <groupId>com.newcoze</groupId>
+            <artifactId>newcoze-api</artifactId>
             <version>0.4.2</version>
         </dependency>
     </dependencies>

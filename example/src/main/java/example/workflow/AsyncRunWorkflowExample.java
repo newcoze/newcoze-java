@@ -4,28 +4,26 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import com.coze.openapi.client.workflows.run.RetrieveRunHistoryReq;
-import com.coze.openapi.client.workflows.run.RetrieveRunHistoryResp;
-import com.coze.openapi.client.workflows.run.RunWorkflowReq;
-import com.coze.openapi.client.workflows.run.RunWorkflowResp;
-import com.coze.openapi.client.workflows.run.model.WorkflowExecuteStatus;
-import com.coze.openapi.client.workflows.run.model.WorkflowRunHistory;
-import com.coze.openapi.service.auth.TokenAuth;
-import com.coze.openapi.service.service.CozeAPI;
+import com.newcoze.openapi.client.workflows.run.RetrieveRunHistoryReq;
+import com.newcoze.openapi.client.workflows.run.RetrieveRunHistoryResp;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowReq;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowResp;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowExecuteStatus;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowRunHistory;
+import com.newcoze.openapi.service.auth.TokenAuth;
+import com.newcoze.openapi.service.service.NewcozeAPI;
+
+import example.example_utils.Utils;
 
 public class AsyncRunWorkflowExample {
   public static void main(String[] args) {
     // Get an access_token through personal access token or oauth.
-    String token = System.getenv("COZE_API_TOKEN");
+    String token = System.getenv("NEWCOZE_API_TOKEN");
     TokenAuth authCli = new TokenAuth(token);
 
-    // Init the Coze client through the access_token.
-    CozeAPI coze =
-        new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(authCli)
-            .readTimeout(10000)
-            .build();
+    // Init the Newcoze client through the space API key.
+    NewcozeAPI client =
+        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
     ;
 
     String workflowID = System.getenv("WORKFLOW_ID");
@@ -43,10 +41,10 @@ public class AsyncRunWorkflowExample {
             .build();
 
     /*
-    Call the  coze.workflows().runs().run() method to create a workflow run. The create method
+    Call the client.workflows().runs().create() method to create a workflow run. The create method
     is a non-streaming chat and will return a WorkflowRunResult class.
     * */
-    RunWorkflowResp resp = coze.workflows().runs().create(req);
+    RunWorkflowResp resp = client.workflows().runs().create(req);
     System.out.println("Start async workflow run:" + resp.getExecuteID());
 
     String executeID = resp.getExecuteID();
@@ -54,7 +52,7 @@ public class AsyncRunWorkflowExample {
 
     while (!isFinished) {
       RetrieveRunHistoryResp historyResp =
-          coze.workflows()
+          client.workflows()
               .runs()
               .histories()
               .retrieve(RetrieveRunHistoryReq.of(workflowID, executeID));

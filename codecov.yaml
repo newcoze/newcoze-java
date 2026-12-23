@@ -8,12 +8,12 @@ comment:
   require_head: true
 coverage:
   ignore:
-    - "api/src/test/java/com/coze/openapi/client/**"
+    - "api/src/test/java/com/newcoze/openapi/client/**"
   status:
     project:
       default:
         base: auto
         paths:
-          - (?s:coze\-java\-sdk/api/.*)\Z
+          - (?s:newcoze\-java/api/.*)\Z
         target: 90.0
         threshold: 90.0

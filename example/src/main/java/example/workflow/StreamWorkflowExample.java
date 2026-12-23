@@ -3,13 +3,14 @@ package example.workflow;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.coze.openapi.client.workflows.run.ResumeRunReq;
-import com.coze.openapi.client.workflows.run.RunWorkflowReq;
-import com.coze.openapi.client.workflows.run.model.WorkflowEvent;
-import com.coze.openapi.client.workflows.run.model.WorkflowEventType;
-import com.coze.openapi.service.auth.TokenAuth;
-import com.coze.openapi.service.service.CozeAPI;
+import com.newcoze.openapi.client.workflows.run.ResumeRunReq;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowReq;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowEvent;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowEventType;
+import com.newcoze.openapi.service.auth.TokenAuth;
+import com.newcoze.openapi.service.service.NewcozeAPI;
 
+import example.example_utils.Utils;
 import io.reactivex.Flowable;
 
 /*
@@ -19,16 +20,12 @@ public class StreamWorkflowExample {
 
   public static void main(String[] args) {
     // Get an access_token through personal access token or oauth.
-    String token = System.getenv("COZE_API_TOKEN");
+    String token = System.getenv("NEWCOZE_API_TOKEN");
     TokenAuth authCli = new TokenAuth(token);
 
-    // Init the Coze client through the access_token.
-    CozeAPI coze =
-        new CozeAPI.Builder()
-            .baseURL(System.getenv("COZE_API_BASE"))
-            .auth(authCli)
-            .readTimeout(10000)
-            .build();
+    // Init the Newcoze client through the space API key.
+    NewcozeAPI client =
+        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
 
     String workflowID = System.getenv("WORKFLOW_ID");
 
@@ -38,8 +35,8 @@ public class StreamWorkflowExample {
 
     RunWorkflowReq req = RunWorkflowReq.builder().workflowID(workflowID).parameters(data).build();
 
-    Flowable<WorkflowEvent> flowable = coze.workflows().runs().stream(req);
-    handleEvent(flowable, coze, workflowID);
+    Flowable<WorkflowEvent> flowable = client.workflows().runs().stream(req);
+    handleEvent(flowable, client, workflowID);
   }
 
   /*
@@ -47,7 +44,7 @@ public class StreamWorkflowExample {
    * through this iterator to obtain WorkflowEvent and handle them separately according to
    * the type of WorkflowEvent.
    */
-  private static void handleEvent(Flowable<WorkflowEvent> events, CozeAPI coze, String workflowID) {
+  private static void handleEvent(Flowable<WorkflowEvent> events, NewcozeAPI client, String workflowID) {
     events.subscribe(
         event -> {
           if (event.getEvent().equals(WorkflowEventType.MESSAGE)) {
@@ -58,7 +55,7 @@ public class StreamWorkflowExample {
             System.out.println("Got message" + event.getMessage());
           } else if (event.getEvent().equals(WorkflowEventType.INTERRUPT)) {
             handleEvent(
-                coze.workflows()
+                client.workflows()
                     .runs()
                     .resume(
                         ResumeRunReq.builder()
@@ -67,11 +64,11 @@ public class StreamWorkflowExample {
                             .resumeData("your data")
                             .interruptType(event.getInterrupt().getInterruptData().getType())
                             .build()),
-                coze,
+                client,
                 workflowID);
           }
         },
         Throwable::printStackTrace);
-    coze.shutdownExecutor();
+    client.shutdownExecutor();
   }
 }

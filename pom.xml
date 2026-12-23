@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.coze</groupId>
-    <artifactId>coze</artifactId>
+    <groupId>com.newcoze</groupId>
+    <artifactId>newcoze</artifactId>
     <version>0.1.0</version>
     <packaging>pom</packaging>
 
@@ -58,9 +58,6 @@
                     </formats>
                     <excludes>
                         <exclude>**/client/**/*</exclude>
-                        <exclude>**/BaseCallbackHandler.java</exclude>
-                        <exclude>**/WebsocketsAudioTranscriptionsCallbackHandler.java</exclude>
-                        <exclude>**/WebsocketsAudioSpeechCallbackHandler.java</exclude>
                     </excludes>
                 </configuration>
                 <executions>
