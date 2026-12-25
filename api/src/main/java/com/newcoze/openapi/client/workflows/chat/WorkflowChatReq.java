@@ -2,8 +2,8 @@ package com.newcoze.openapi.client.workflows.chat;
 
 import java.util.Map;
 
-import com.newcoze.openapi.client.common.BaseReq;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.BaseReq;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

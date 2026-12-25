@@ -2,8 +2,8 @@ package com.newcoze.openapi.client.common;
 
 import java.util.Map;
 
-import com.newcoze.openapi.client.exception.NewcozeApiException;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.exception.NewcozeApiException;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

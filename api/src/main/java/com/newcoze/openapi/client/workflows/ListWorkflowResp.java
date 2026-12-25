@@ -2,8 +2,8 @@ package com.newcoze.openapi.client.workflows;
 
 import java.util.List;
 
-import com.newcoze.openapi.client.common.BaseResp;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.BaseResp;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -35,7 +35,8 @@ public class StreamWorkflowChatExample {
         });
 
     if (conversationID[0] != null) {
-      client.workflows()
+      client
+          .workflows()
           .chat()
           .clear(
               ClearChatContextReq.builder()

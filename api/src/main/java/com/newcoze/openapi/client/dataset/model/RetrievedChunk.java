@@ -29,8 +29,20 @@ public class RetrievedChunk {
   @JsonProperty("content")
   private String content;
 
+  @JsonProperty("context_content")
+  private String contextContent;
+
   @JsonProperty("score")
   private Double score;
+
+  @JsonProperty("version")
+  private String version;
+
+  @JsonProperty("release_id")
+  private String releaseID;
+
+  @JsonProperty("manifest_hash")
+  private String manifestHash;
 
   @JsonProperty("extra")
   private Map<String, String> extra;

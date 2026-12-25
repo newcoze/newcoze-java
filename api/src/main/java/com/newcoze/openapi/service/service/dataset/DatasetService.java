@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.newcoze.openapi.api.DatasetAPI;
+import com.newcoze.openapi.client.common.BaseReq;
 import com.newcoze.openapi.client.common.pagination.PageFetcher;
 import com.newcoze.openapi.client.common.pagination.PageNumBasedPaginator;
 import com.newcoze.openapi.client.common.pagination.PageRequest;
@@ -11,6 +12,7 @@ import com.newcoze.openapi.client.common.pagination.PageResp;
 import com.newcoze.openapi.client.common.pagination.PageResponse;
 import com.newcoze.openapi.client.dataset.ListDatasetReq;
 import com.newcoze.openapi.client.dataset.ListDatasetResp;
+import com.newcoze.openapi.client.dataset.ListDatasetVersionsResp;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetResp;
 import com.newcoze.openapi.client.dataset.model.Dataset;
@@ -35,7 +37,6 @@ public class DatasetService {
               Utils.execute(
                       api.list(
                           effectiveReq.getName(),
-                          effectiveReq.getFormatType(),
                           request.getPageSize(),
                           request.getPageNum(),
                           effectiveReq))
@@ -71,5 +72,15 @@ public class DatasetService {
   /** POST /v1/datasets/retrieve */
   public RetrieveDatasetResp retrieve(RetrieveDatasetReq req) {
     return Utils.execute(api.retrieve(req, req)).getData();
+  }
+
+  /** GET /v1/datasets/{dataset_id}/versions */
+  public ListDatasetVersionsResp listVersions(String datasetID, Integer pageNum, Integer pageSize) {
+    if (datasetID == null || !datasetID.matches("\\d+")) {
+      throw new IllegalArgumentException("datasetID must be a numeric string");
+    }
+    int p = pageNum != null && pageNum > 0 ? pageNum : 1;
+    int ps = pageSize != null && pageSize > 0 ? pageSize : 20;
+    return Utils.execute(api.listVersions(datasetID, ps, p, BaseReq.builder().build())).getData();
   }
 }

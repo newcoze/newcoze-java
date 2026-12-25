@@ -23,7 +23,11 @@ public class AsyncRunWorkflowExample {
 
     // Init the Newcoze client through the space API key.
     NewcozeAPI client =
-        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
+        new NewcozeAPI.Builder()
+            .baseURL(Utils.getBaseURL())
+            .auth(authCli)
+            .readTimeout(10000)
+            .build();
     ;
 
     String workflowID = System.getenv("WORKFLOW_ID");
@@ -52,7 +56,8 @@ public class AsyncRunWorkflowExample {
 
     while (!isFinished) {
       RetrieveRunHistoryResp historyResp =
-          client.workflows()
+          client
+              .workflows()
               .runs()
               .histories()
               .retrieve(RetrieveRunHistoryReq.of(workflowID, executeID));

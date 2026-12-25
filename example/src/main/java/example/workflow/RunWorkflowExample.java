@@ -22,7 +22,11 @@ public class RunWorkflowExample {
 
     // Init the Newcoze client through the space API key.
     NewcozeAPI client =
-        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
+        new NewcozeAPI.Builder()
+            .baseURL(Utils.getBaseURL())
+            .auth(authCli)
+            .readTimeout(10000)
+            .build();
     ;
 
     String workflowID = System.getenv("WORKFLOW_ID");

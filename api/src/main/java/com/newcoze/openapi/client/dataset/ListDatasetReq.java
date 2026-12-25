@@ -16,7 +16,6 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 public class ListDatasetReq extends BaseReq {
   private String name;
-  private Integer formatType;
 
   @Builder.Default private Integer pageNum = 1;
   @Builder.Default private Integer pageSize = 20;

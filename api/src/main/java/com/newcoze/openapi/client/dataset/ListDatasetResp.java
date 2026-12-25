@@ -2,9 +2,9 @@ package com.newcoze.openapi.client.dataset;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseResp;
 import com.newcoze.openapi.client.dataset.model.Dataset;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

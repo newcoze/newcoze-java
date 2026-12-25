@@ -2,8 +2,10 @@ package com.newcoze.openapi.client.dataset;
 
 import java.util.List;
 
-import com.newcoze.openapi.client.common.BaseReq;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.BaseReq;
+import com.newcoze.openapi.client.dataset.model.DatasetRef;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,10 +19,11 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class RetrieveDatasetReq extends BaseReq {
-  @JsonProperty("dataset_ids")
+  @JsonProperty("datasets")
   @NonNull
-  private List<String> datasetIDs;
+  private List<DatasetRef> datasets;
 
   @JsonProperty("query")
   @NonNull

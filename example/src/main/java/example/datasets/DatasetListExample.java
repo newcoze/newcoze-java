@@ -7,6 +7,7 @@ import com.newcoze.openapi.client.dataset.ListDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetResp;
 import com.newcoze.openapi.client.dataset.model.Dataset;
+import com.newcoze.openapi.client.dataset.model.DatasetRef;
 import com.newcoze.openapi.service.service.NewcozeAPI;
 
 import example.example_utils.Utils;
@@ -19,10 +20,16 @@ public class DatasetListExample {
     for (Dataset ds : page.getItems()) {
       System.out.println(ds.getDatasetID() + " - " + ds.getName());
       RetrieveDatasetResp ret =
-          client.datasets()
+          client
+              .datasets()
               .retrieve(
                   RetrieveDatasetReq.builder()
-                      .datasetIDs(Collections.singletonList(ds.getDatasetID()))
+                      .datasets(
+                          Collections.singletonList(
+                              DatasetRef.builder()
+                                  .datasetId(ds.getDatasetID())
+                                  .version("latest")
+                                  .build()))
                       .query("quick start")
                       .searchType("hybrid")
                       .topK(5)

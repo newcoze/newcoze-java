@@ -2,9 +2,10 @@ package com.newcoze.openapi.client.dataset;
 
 import java.util.List;
 
-import com.newcoze.openapi.client.common.BaseResp;
-import com.newcoze.openapi.client.dataset.model.RetrievedChunk;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.BaseResp;
+import com.newcoze.openapi.client.dataset.model.ResolvedDataset;
+import com.newcoze.openapi.client.dataset.model.RetrievedChunk;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,4 +21,7 @@ import lombok.experimental.SuperBuilder;
 public class RetrieveDatasetResp extends BaseResp {
   @JsonProperty("chunks")
   private List<RetrievedChunk> chunks;
+
+  @JsonProperty("resolved")
+  private List<ResolvedDataset> resolved;
 }

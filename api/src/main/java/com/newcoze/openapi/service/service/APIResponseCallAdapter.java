@@ -44,7 +44,8 @@ public class APIResponseCallAdapter<R> implements CallAdapter<R, Call<R>> {
               throw new NewcozeApiException(
                   baseResponse.getCode(), baseResponse.getMsg(), Utils.getLogID(response));
             }
-            throw new NewcozeApiException(response.code(), "http exception", Utils.getLogID(response));
+            throw new NewcozeApiException(
+                response.code(), "http exception", Utils.getLogID(response));
           } catch (Exception e) {
             // 解析json 失败会走到这，直接返回全量信息
             throw new NewcozeApiException(response.code(), errStr, Utils.getLogID(response));

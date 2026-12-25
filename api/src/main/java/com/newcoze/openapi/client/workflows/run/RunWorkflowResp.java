@@ -1,9 +1,9 @@
 package com.newcoze.openapi.client.workflows.run;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseResp;
 import com.newcoze.openapi.client.common.ChatUsage;
 import com.newcoze.openapi.client.workflows.run.model.WorkflowEventInterruptData;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

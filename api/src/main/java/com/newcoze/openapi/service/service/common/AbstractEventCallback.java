@@ -10,10 +10,10 @@ import java.util.concurrent.Executors;
 
 import org.slf4j.Logger;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.newcoze.openapi.client.common.BaseResponse;
 import com.newcoze.openapi.client.exception.NewcozeApiException;
 import com.newcoze.openapi.service.utils.Utils;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.reactivex.FlowableEmitter;
 import okhttp3.ResponseBody;
@@ -47,7 +47,8 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
             if (!response.isSuccessful()) {
               logger.warn("HTTP error: " + response.code() + " " + response.message());
               String errStr = response.errorBody().string();
-              // The contract reports failures with {"code":4000,"msg":"...","detail":{"logid":"..."}}
+              // The contract reports failures with
+              // {"code":4000,"msg":"...","detail":{"logid":"..."}}
               int businessCode = response.code();
               String businessMsg = null;
               try {

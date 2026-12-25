@@ -1,7 +1,7 @@
 package com.newcoze.openapi.client.common;
 
-import com.newcoze.openapi.service.utils.Utils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.service.utils.Utils;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

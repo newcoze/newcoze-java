@@ -1,12 +1,12 @@
 package com.newcoze.openapi.service.utils;
 
-import com.newcoze.openapi.client.common.BaseResp;
-import com.newcoze.openapi.client.common.BaseResponse;
-import com.newcoze.openapi.client.exception.NewcozeApiException;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.newcoze.openapi.client.common.BaseResp;
+import com.newcoze.openapi.client.common.BaseResponse;
+import com.newcoze.openapi.client.exception.NewcozeApiException;
 
 import retrofit2.Call;
 import retrofit2.HttpException;
@@ -92,5 +92,4 @@ public class Utils {
       throw new RuntimeException("Failed to parse object from JSON string", e);
     }
   }
-
 }

@@ -13,10 +13,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.newcoze.openapi.client.common.BaseResponse;
 import com.newcoze.openapi.client.exception.NewcozeApiException;
 import com.newcoze.openapi.utils.Utils;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.reactivex.FlowableEmitter;
 import okhttp3.Headers;

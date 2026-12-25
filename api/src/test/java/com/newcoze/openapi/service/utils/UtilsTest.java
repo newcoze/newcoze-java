@@ -8,9 +8,9 @@ import java.io.IOException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.newcoze.openapi.client.common.BaseResp;
 import com.newcoze.openapi.client.common.BaseResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import okhttp3.Headers;
 import okhttp3.MediaType;

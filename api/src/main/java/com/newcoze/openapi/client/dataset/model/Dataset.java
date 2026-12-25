@@ -21,11 +21,14 @@ public class Dataset {
   @JsonProperty("description")
   private String description;
 
-  @JsonProperty("format_type")
-  private Integer formatType;
+  @JsonProperty("icon_uri")
+  private String iconUri;
 
-  @JsonProperty("status")
-  private DatasetStatus status;
+  @JsonProperty("latest_version")
+  private String latestVersion;
+
+  @JsonProperty("latest_release_id")
+  private String latestReleaseID;
 
   @JsonProperty("doc_count")
   private Integer docCount;

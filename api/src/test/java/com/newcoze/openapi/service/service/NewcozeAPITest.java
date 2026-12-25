@@ -86,7 +86,8 @@ public class NewcozeAPITest {
     OkHttpClient customClient =
         new OkHttpClient.Builder().readTimeout(Duration.ofSeconds(30)).build();
 
-    NewcozeAPI api = new NewcozeAPI.Builder().auth(auth).baseURL(BASE_URL).client(customClient).build();
+    NewcozeAPI api =
+        new NewcozeAPI.Builder().auth(auth).baseURL(BASE_URL).client(customClient).build();
 
     assertNotNull(api);
   }

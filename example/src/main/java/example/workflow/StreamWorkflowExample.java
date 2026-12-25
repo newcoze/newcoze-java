@@ -25,7 +25,11 @@ public class StreamWorkflowExample {
 
     // Init the Newcoze client through the space API key.
     NewcozeAPI client =
-        new NewcozeAPI.Builder().baseURL(Utils.getBaseURL()).auth(authCli).readTimeout(10000).build();
+        new NewcozeAPI.Builder()
+            .baseURL(Utils.getBaseURL())
+            .auth(authCli)
+            .readTimeout(10000)
+            .build();
 
     String workflowID = System.getenv("WORKFLOW_ID");
 
@@ -44,7 +48,8 @@ public class StreamWorkflowExample {
    * through this iterator to obtain WorkflowEvent and handle them separately according to
    * the type of WorkflowEvent.
    */
-  private static void handleEvent(Flowable<WorkflowEvent> events, NewcozeAPI client, String workflowID) {
+  private static void handleEvent(
+      Flowable<WorkflowEvent> events, NewcozeAPI client, String workflowID) {
     events.subscribe(
         event -> {
           if (event.getEvent().equals(WorkflowEventType.MESSAGE)) {
@@ -55,9 +60,10 @@ public class StreamWorkflowExample {
             System.out.println("Got message" + event.getMessage());
           } else if (event.getEvent().equals(WorkflowEventType.INTERRUPT)) {
             handleEvent(
-                client.workflows()
+                client
+                    .workflows()
                     .runs()
-                    .resume(
+                    .streamResume(
                         ResumeRunReq.builder()
                             .workflowID(workflowID)
                             .eventID(event.getInterrupt().getInterruptData().getEventID())

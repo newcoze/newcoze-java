@@ -1,7 +1,7 @@
 package com.newcoze.openapi.client.workflows.run.model;
 
-import com.newcoze.openapi.client.common.ChatUsage;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.ChatUsage;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

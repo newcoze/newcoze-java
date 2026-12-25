@@ -1,7 +1,7 @@
 package com.newcoze.openapi.client.workflows.run;
 
-import com.newcoze.openapi.client.common.BaseReq;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.newcoze.openapi.client.common.BaseReq;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
