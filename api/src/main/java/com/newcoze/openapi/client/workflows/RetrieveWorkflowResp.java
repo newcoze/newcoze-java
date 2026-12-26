@@ -25,7 +25,4 @@ public class RetrieveWorkflowResp extends BaseResp {
 
   @JsonProperty("output")
   private Map<String, Object> output;
-
-  @JsonProperty("chat_flow_role")
-  private Map<String, Object> chatFlowRole;
 }
