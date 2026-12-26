@@ -24,6 +24,9 @@ public class Dataset {
   @JsonProperty("icon_uri")
   private String iconUri;
 
+  @JsonProperty("source_type")
+  private Integer sourceType;
+
   @JsonProperty("latest_version")
   private String latestVersion;
 

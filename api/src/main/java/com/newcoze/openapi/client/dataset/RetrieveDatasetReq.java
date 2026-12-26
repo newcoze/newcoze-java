@@ -1,11 +1,9 @@
 package com.newcoze.openapi.client.dataset;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseReq;
-import com.newcoze.openapi.client.dataset.model.DatasetRef;
+import com.newcoze.openapi.client.dataset.model.RetrievalSetting;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,22 +19,22 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class RetrieveDatasetReq extends BaseReq {
-  @JsonProperty("datasets")
+  @JsonProperty("knowledge_id")
   @NonNull
-  private List<DatasetRef> datasets;
+  private String knowledgeID;
+
+  @JsonProperty("version")
+  private String version;
 
   @JsonProperty("query")
   @NonNull
   private String query;
 
+  @JsonProperty("retrieval_setting")
+  private RetrievalSetting retrievalSetting;
+
   @JsonProperty("search_type")
   private String searchType;
-
-  @JsonProperty("top_k")
-  private Integer topK;
-
-  @JsonProperty("min_score")
-  private Double minScore;
 
   @JsonProperty("enable_rerank")
   private Boolean enableRerank;

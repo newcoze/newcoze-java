@@ -4,8 +4,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseResp;
-import com.newcoze.openapi.client.dataset.model.ResolvedDataset;
-import com.newcoze.openapi.client.dataset.model.RetrievedChunk;
+import com.newcoze.openapi.client.dataset.model.RetrievedRecord;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,9 +18,18 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class RetrieveDatasetResp extends BaseResp {
-  @JsonProperty("chunks")
-  private List<RetrievedChunk> chunks;
+  @JsonProperty("records")
+  private List<RetrievedRecord> records;
 
-  @JsonProperty("resolved")
-  private List<ResolvedDataset> resolved;
+  @JsonProperty("knowledge_id")
+  private String knowledgeID;
+
+  @JsonProperty("version")
+  private String version;
+
+  @JsonProperty("release_id")
+  private String releaseID;
+
+  @JsonProperty("manifest_hash")
+  private String manifestHash;
 }

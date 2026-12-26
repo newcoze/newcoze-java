@@ -1,13 +1,11 @@
 package example.datasets;
 
-import java.util.Collections;
-
 import com.newcoze.openapi.client.common.pagination.PageResp;
 import com.newcoze.openapi.client.dataset.ListDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetResp;
 import com.newcoze.openapi.client.dataset.model.Dataset;
-import com.newcoze.openapi.client.dataset.model.DatasetRef;
+import com.newcoze.openapi.client.dataset.model.RetrievalSetting;
 import com.newcoze.openapi.service.service.NewcozeAPI;
 
 import example.example_utils.Utils;
@@ -24,17 +22,13 @@ public class DatasetListExample {
               .datasets()
               .retrieve(
                   RetrieveDatasetReq.builder()
-                      .datasets(
-                          Collections.singletonList(
-                              DatasetRef.builder()
-                                  .datasetId(ds.getDatasetID())
-                                  .version("latest")
-                                  .build()))
+                      .knowledgeID(ds.getDatasetID())
+                      .version("latest")
                       .query("quick start")
+                      .retrievalSetting(RetrievalSetting.builder().topK(5).build())
                       .searchType("hybrid")
-                      .topK(5)
                       .build());
-      System.out.println("Chunks: " + ret.getChunks().size());
+      System.out.println("Records: " + (ret.getRecords() != null ? ret.getRecords().size() : 0));
     }
     client.shutdownExecutor();
   }

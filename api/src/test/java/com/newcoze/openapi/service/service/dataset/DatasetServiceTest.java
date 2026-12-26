@@ -23,9 +23,9 @@ import com.newcoze.openapi.client.dataset.ListDatasetVersionsResp;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetReq;
 import com.newcoze.openapi.client.dataset.RetrieveDatasetResp;
 import com.newcoze.openapi.client.dataset.model.Dataset;
-import com.newcoze.openapi.client.dataset.model.DatasetRef;
 import com.newcoze.openapi.client.dataset.model.DatasetVersion;
-import com.newcoze.openapi.client.dataset.model.RetrievedChunk;
+import com.newcoze.openapi.client.dataset.model.RetrievalSetting;
+import com.newcoze.openapi.client.dataset.model.RetrievedRecord;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -64,32 +64,34 @@ class DatasetServiceTest {
     assertEquals(1, page.getTotal());
     assertEquals("v1.0.0", page.getItems().get(0).getLatestVersion());
 
-    Call<BaseResponse<RetrieveDatasetResp>> retCall = mock(Call.class);
+    Call<RetrieveDatasetResp> retCall = mock(Call.class);
     RetrieveDatasetResp retResp =
         RetrieveDatasetResp.builder()
-            .chunks(
+            .knowledgeID("1000001")
+            .version("v1.0.0")
+            .releaseID("8001")
+            .records(
                 Collections.singletonList(
-                    RetrievedChunk.builder()
-                        .sliceID("s-1")
+                    RetrievedRecord.builder()
+                        .title("guide.md")
                         .content("hi")
-                        .version("v1.0.0")
+                        .score(0.92)
                         .build()))
             .build();
-    when(retCall.execute())
-        .thenReturn(
-            Response.success(BaseResponse.<RetrieveDatasetResp>builder().data(retResp).build()));
+    when(retCall.execute()).thenReturn(Response.success(retResp));
     when(datasetAPI.retrieve(any(), any())).thenReturn(retCall);
 
     RetrieveDatasetResp got =
         datasetService.retrieve(
             RetrieveDatasetReq.builder()
-                .datasets(
-                    Collections.singletonList(
-                        DatasetRef.builder().datasetId("1000001").version("v1.0.0").build()))
+                .knowledgeID("1000001")
+                .version("v1.0.0")
                 .query("hello")
+                .retrievalSetting(RetrievalSetting.builder().topK(5).scoreThreshold(0.5).build())
                 .build());
-    assertEquals(1, got.getChunks().size());
-    assertEquals("v1.0.0", got.getChunks().get(0).getVersion());
+    assertEquals(1, got.getRecords().size());
+    assertEquals("v1.0.0", got.getVersion());
+    assertEquals("guide.md", got.getRecords().get(0).getTitle());
   }
 
   @Test

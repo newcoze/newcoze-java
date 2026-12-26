@@ -44,7 +44,7 @@ NewcozeAPI client = new NewcozeAPI.Builder()
 | `POST /v1/workflows/chat` | `client.workflows().chat().stream(req)` |
 | `POST /v1/workflows/chat/clear` | `client.workflows().chat().clear(req)` |
 | `GET /v1/datasets` | `client.datasets().list(req)` |
-| `POST /v1/datasets/retrieve` | `client.datasets().retrieve(req)` |
+| `POST /v1/datasets/retrieval` | `client.datasets().retrieve(req)` |
 
 ## Error Handling
 

@@ -23,9 +23,8 @@ public interface DatasetAPI {
       @Query("page_num") Integer pageNum,
       @Tag BaseReq baseReq);
 
-  @POST("/v1/datasets/retrieve")
-  Call<BaseResponse<RetrieveDatasetResp>> retrieve(
-      @Body RetrieveDatasetReq req, @Tag BaseReq baseReq);
+  @POST("/v1/datasets/retrieval")
+  Call<RetrieveDatasetResp> retrieve(@Body RetrieveDatasetReq req, @Tag BaseReq baseReq);
 
   @GET("/v1/datasets/{dataset_id}/versions")
   Call<BaseResponse<ListDatasetVersionsResp>> listVersions(

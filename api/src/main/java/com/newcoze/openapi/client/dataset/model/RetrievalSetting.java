@@ -13,10 +13,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class DatasetRef {
-  @JsonProperty("dataset_id")
-  private String datasetId;
+public class RetrievalSetting {
+  @JsonProperty("top_k")
+  private Integer topK;
 
-  @JsonProperty("version")
-  private String version;
+  @JsonProperty("score_threshold")
+  private Double scoreThreshold;
 }

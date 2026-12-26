@@ -69,9 +69,18 @@ public class DatasetService {
         .build();
   }
 
-  /** POST /v1/datasets/retrieve */
+  /** POST /v1/datasets/retrieval (Dify External Knowledge API + Version) */
   public RetrieveDatasetResp retrieve(RetrieveDatasetReq req) {
-    return Utils.execute(api.retrieve(req, req)).getData();
+    if (req == null || req.getKnowledgeID() == null || req.getKnowledgeID().trim().isEmpty()) {
+      throw new IllegalArgumentException("knowledgeID is required");
+    }
+    if (req.getQuery() == null || req.getQuery().trim().isEmpty()) {
+      throw new IllegalArgumentException("query is required");
+    }
+    if ("draft".equals(req.getVersion() != null ? req.getVersion().trim() : null)) {
+      throw new IllegalArgumentException("version 'draft' is not allowed in OpenAPI retrieval");
+    }
+    return Utils.execute(api.retrieve(req, req));
   }
 
   /** GET /v1/datasets/{dataset_id}/versions */
