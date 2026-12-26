@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.newcoze</groupId>
         <artifactId>newcoze</artifactId>
-        <version>0.1.0</version>
+        <version>1.0.0</version>
     </parent>
 
     <artifactId>newcoze-example</artifactId>
@@ -16,7 +16,7 @@
         <dependency>
             <groupId>com.newcoze</groupId>
             <artifactId>newcoze-api</artifactId>
-            <version>0.4.2</version>
+            <version>1.0.0</version>
         </dependency>
     </dependencies>
 </project>

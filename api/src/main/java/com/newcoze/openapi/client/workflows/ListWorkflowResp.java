@@ -22,4 +22,7 @@ public class ListWorkflowResp extends BaseResp {
 
   @JsonProperty("has_more")
   private Boolean hasMore;
+
+  @JsonProperty("total_count")
+  private Integer totalCount;
 }

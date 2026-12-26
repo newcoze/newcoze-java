@@ -21,9 +21,6 @@ public class Dataset {
   @JsonProperty("description")
   private String description;
 
-  @JsonProperty("icon_uri")
-  private String iconUri;
-
   @JsonProperty("source_type")
   private Integer sourceType;
 

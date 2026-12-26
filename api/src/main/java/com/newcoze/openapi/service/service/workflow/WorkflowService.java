@@ -52,11 +52,13 @@ public class WorkflowService {
           List<WorkflowInfo> items =
               resp != null && resp.getItems() != null ? resp.getItems() : Collections.emptyList();
           boolean hasMore = resp != null && Boolean.TRUE.equals(resp.getHasMore());
+          Integer total = resp != null ? resp.getTotalCount() : null;
           return PageResponse.<WorkflowInfo>builder()
               .hasMore(hasMore)
               .data(items)
               .pageNum(request.getPageNum())
               .pageSize(request.getPageSize())
+              .total(total)
               .logID(resp != null ? resp.getLogID() : null)
               .build();
         };
@@ -67,6 +69,7 @@ public class WorkflowService {
     PageResponse<WorkflowInfo> currentPage = pageFetcher.fetch(initialRequest);
 
     return PageResp.<WorkflowInfo>builder()
+        .total(currentPage.getTotal())
         .items(currentPage.getData())
         .iterator(paginator)
         .hasMore(currentPage.isHasMore())

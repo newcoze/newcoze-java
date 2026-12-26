@@ -5,7 +5,7 @@ import java.util.HashMap;
 import okhttp3.Headers;
 
 public class Utils {
-  public static final String LOG_HEADER = "x-tt-logid";
+  public static final String LOG_HEADER = "x-log-id";
   public static final String TEST_LOG_ID = "test-log-id";
   private static final Headers commonHeader =
       Headers.of(

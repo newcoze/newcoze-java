@@ -25,4 +25,7 @@ public class ListDatasetVersionsResp extends BaseResp {
 
   @JsonProperty("total_count")
   private Integer totalCount;
+
+  @JsonProperty("has_more")
+  private Boolean hasMore;
 }

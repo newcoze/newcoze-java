@@ -13,7 +13,7 @@ import retrofit2.HttpException;
 import retrofit2.Response;
 
 public class Utils {
-  public static final String LOG_HEADER = "x-tt-logid";
+  public static final String LOG_HEADER = "x-log-id";
 
   private static ObjectMapper defaultObjectMapper() {
     ObjectMapper mapper = new ObjectMapper();

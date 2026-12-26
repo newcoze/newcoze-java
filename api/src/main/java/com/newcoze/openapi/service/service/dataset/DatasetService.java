@@ -46,8 +46,12 @@ public class DatasetService {
                   ? resp.getDatasetList()
                   : Collections.emptyList();
           int total = resp != null && resp.getTotalCount() != null ? resp.getTotalCount() : 0;
+          boolean hasMore =
+              resp != null && resp.getHasMore() != null
+                  ? Boolean.TRUE.equals(resp.getHasMore())
+                  : (long) request.getPageNum() * request.getPageSize() < total;
           return PageResponse.<Dataset>builder()
-              .hasMore(list.size() == request.getPageSize())
+              .hasMore(hasMore)
               .data(list)
               .pageNum(request.getPageNum())
               .logID(resp != null ? resp.getLogID() : null)
