@@ -58,12 +58,18 @@ public class WorkflowEvent extends BaseResp {
   }
 
   private static WorkflowEvent parseWorkflowEventError(Integer id, String data, String logID) {
-    WorkflowEventError error = WorkflowEventError.fromJson(data);
+    WorkflowEventError error;
+    try {
+      error = WorkflowEventError.fromJson(data);
+    } catch (RuntimeException e) {
+      error = WorkflowEventError.builder().errorMessage(data != null ? data.trim() : "").build();
+    }
+    String effectiveLogID = (logID != null && !logID.isEmpty()) ? logID : error.getLogid();
     return WorkflowEvent.builder()
         .id(id)
         .event(WorkflowEventType.ERROR)
         .error(error)
-        .logID(logID)
+        .logID(effectiveLogID)
         .build();
   }
 
@@ -78,7 +84,15 @@ public class WorkflowEvent extends BaseResp {
   }
 
   public static WorkflowEvent parseEvent(Map<String, String> eventLine, String logID) {
-    Integer id = Integer.parseInt(eventLine.get("id"));
+    String idStr = eventLine.get("id");
+    Integer id = 0;
+    if (idStr != null && !idStr.trim().isEmpty()) {
+      try {
+        id = Integer.parseInt(idStr.trim());
+      } catch (NumberFormatException ignored) {
+        id = 0;
+      }
+    }
     WorkflowEventType event = WorkflowEventType.fromString(eventLine.get("event"));
     String data = eventLine.get("data");
 

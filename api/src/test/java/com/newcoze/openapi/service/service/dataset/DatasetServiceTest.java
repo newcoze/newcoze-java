@@ -72,11 +72,7 @@ class DatasetServiceTest {
             .releaseID("8001")
             .records(
                 Collections.singletonList(
-                    RetrievedRecord.builder()
-                        .title("guide.md")
-                        .content("hi")
-                        .score(0.92)
-                        .build()))
+                    RetrievedRecord.builder().title("guide.md").content("hi").score(0.92).build()))
             .build();
     when(retCall.execute()).thenReturn(Response.success(retResp));
     when(datasetAPI.retrieve(any(), any())).thenReturn(retCall);

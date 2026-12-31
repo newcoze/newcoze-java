@@ -1,7 +1,5 @@
 package com.newcoze.openapi.client.workflows.run;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseReq;
 
@@ -22,8 +20,12 @@ public class RunWorkflowReq extends BaseReq {
   @NonNull
   private String workflowID;
 
+  /**
+   * Workflow input parameters. Accepts either a JSON object map (e.g. `Map<String, Object>`) or a
+   * JSON object string (e.g. `"{\"query\":\"hi\"}"`) as allowed by `/v1/workflows/run`.
+   */
   @JsonProperty("parameters")
-  private Map<String, Object> parameters;
+  private Object parameters;
 
   @JsonProperty("is_async")
   private Boolean isAsync;

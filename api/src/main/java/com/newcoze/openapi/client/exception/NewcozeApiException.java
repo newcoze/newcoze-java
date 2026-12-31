@@ -19,7 +19,13 @@ public class NewcozeApiException extends RuntimeException {
   private String logID;
 
   public NewcozeApiException(int code, String msg, String logID) {
-    super(msg);
+    super(
+        "code="
+            + code
+            + ", message="
+            + (msg != null ? msg : "")
+            + ", logid="
+            + (logID != null ? logID : ""));
     this.code = code;
     this.msg = msg;
     this.logID = logID;

@@ -18,9 +18,18 @@ public class WorkflowChatService {
     this.workflowChatAPI = workflowChatAPI;
   }
 
-  /** POST /v1/workflows/chat */
+  /**
+   * POST /v1/workflows/chat. Defaults to `raiseOnError=true`: SSE `error` events signal `onError`
+   * with `NewcozeApiException`. Use {@link #stream(WorkflowChatReq, boolean)} with `false` to emit
+   * error events as items.
+   */
   public Flowable<ChatEvent> stream(WorkflowChatReq req) {
-    return ChatStream.stream(workflowChatAPI.stream(req, req));
+    return stream(req, true);
+  }
+
+  /** POST /v1/workflows/chat with explicit `raiseOnError` behavior. */
+  public Flowable<ChatEvent> stream(WorkflowChatReq req, boolean raiseOnError) {
+    return ChatStream.stream(workflowChatAPI.stream(req, req), raiseOnError);
   }
 
   /** POST /v1/workflows/chat/clear */

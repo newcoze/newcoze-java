@@ -26,16 +26,33 @@ public class ChatEvent extends BaseResp {
   @JsonProperty("message")
   private Message message;
 
+  @JsonProperty("error")
+  private ChatError error;
+
   public static ChatEvent parseEvent(Map<String, String> eventLine, String logID) {
+    return parseEvent(eventLine, logID, true);
+  }
+
+  public static ChatEvent parseEvent(
+      Map<String, String> eventLine, String logID, boolean raiseOnError) {
     ChatEventType eventType = ChatEventType.fromString(eventLine.get("event"));
     String data = eventLine.get("data");
     if (ChatEventType.DONE.equals(eventType)) {
       return ChatEvent.builder().event(eventType).logID(logID).build();
     }
     if (ChatEventType.ERROR.equals(eventType)) {
-      // The contract reports chat stream failures as {"code":"4000","msg":"...","debug_url":"..."}
-      ChatError error = ChatError.fromJson(data);
-      throw new NewcozeApiException(error.getCode(), error.getMsg(), logID);
+      // Chat stream error payload: {"code":4000,"msg":"...","debug_url":"..."}
+      ChatError error;
+      try {
+        error = ChatError.fromJson(data);
+      } catch (RuntimeException e) {
+        error = ChatError.builder().msg(data != null ? data.trim() : "").build();
+      }
+      String errLogID = (logID != null && !logID.isEmpty()) ? logID : error.getLogid();
+      if (raiseOnError) {
+        throw new NewcozeApiException(error.getCode(), error.getMsg(), errLogID);
+      }
+      return ChatEvent.builder().event(eventType).error(error).logID(errLogID).build();
     }
     if (ChatEventType.CONVERSATION_MESSAGE_DELTA.equals(eventType)
         || ChatEventType.CONVERSATION_MESSAGE_COMPLETED.equals(eventType)) {

@@ -24,6 +24,12 @@ public class WorkflowEventError {
   @JsonProperty("error_message")
   private String errorMessage;
 
+  @JsonProperty("debug_url")
+  private String debugUrl;
+
+  @JsonProperty("logid")
+  private String logid;
+
   public static WorkflowEventError fromJson(String data) {
     return Utils.fromJson(data, WorkflowEventError.class);
   }

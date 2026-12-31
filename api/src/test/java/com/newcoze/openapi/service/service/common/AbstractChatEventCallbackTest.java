@@ -77,6 +77,15 @@ class AbstractChatEventCallbackTest {
     ResponseBody responseBody = ResponseBody.create(MediaType.parse("text/event-stream"), testData);
     Response<ResponseBody> response = Response.success(responseBody, Utils.getCommonHeader());
 
+    // 设置 onComplete 时触发 latch，避免在 processLine 中提前 countDown 造成异步竞态
+    doAnswer(
+            invocation -> {
+              latch.countDown();
+              return null;
+            })
+        .when(emitter)
+        .onComplete();
+
     // 执行测试
     callback.onResponse(call, response);
 

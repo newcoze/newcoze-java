@@ -46,25 +46,10 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
             String logID = Utils.getLogID(response);
             if (!response.isSuccessful()) {
               logger.warn("HTTP error: " + response.code() + " " + response.message());
-              String errStr = response.errorBody().string();
-              // The contract reports failures with
-              // {"code":4000,"msg":"...","detail":{"logid":"..."}}
-              int businessCode = response.code();
-              String businessMsg = null;
-              try {
-                BaseResponse<?> errorResp = mapper.readValue(errStr, BaseResponse.class);
-                if (errorResp.getCode() != null) {
-                  businessCode = errorResp.getCode();
-                }
-                businessMsg = errorResp.getMsg();
-              } catch (Exception ignored) {
-                // fall back to the HTTP status code and the raw body
-              }
-              if (businessMsg == null || businessMsg.isEmpty()) {
-                businessMsg = errStr;
-              }
+              ResponseBody errorBody = response.errorBody();
+              String errStr = errorBody != null ? errorBody.string() : "";
               NewcozeApiException exception =
-                  new NewcozeApiException(businessCode, businessMsg, logID);
+                  Utils.parseHttpErrorException(response.code(), errStr, logID);
               emitter.onError(exception);
               return;
             }
@@ -75,10 +60,14 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
               String respStr = response.body().string();
               try {
                 BaseResponse<?> baseResp = mapper.readValue(respStr, BaseResponse.class);
-                if (baseResp.getCode() != 0) {
+                if (baseResp.getCode() != null && baseResp.getCode() != 0) {
                   logger.warn("API error: {} {}", baseResp.getCode(), baseResp.getMsg());
+                  String bizLogID =
+                      (logID != null && !logID.isEmpty())
+                          ? logID
+                          : (baseResp.getDetail() != null ? baseResp.getDetail().getLogID() : null);
                   NewcozeApiException exception =
-                      new NewcozeApiException(baseResp.getCode(), baseResp.getMsg(), logID);
+                      new NewcozeApiException(baseResp.getCode(), baseResp.getMsg(), bizLogID);
                   emitter.onError(exception);
                   return;
                 }

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.newcoze.openapi.client.common.BaseResp;
 import com.newcoze.openapi.client.common.BaseResponse;
+import com.newcoze.openapi.client.exception.NewcozeApiException;
 
 import okhttp3.Headers;
 import okhttp3.MediaType;
@@ -110,7 +111,7 @@ public class UtilsTest {
     when(call.execute()).thenReturn(response);
 
     // 执行测试，应该抛出异常
-    assertThrowsExactly(RuntimeException.class, () -> Utils.execute(call));
+    assertThrows(NewcozeApiException.class, () -> Utils.execute(call));
   }
 
   @Test

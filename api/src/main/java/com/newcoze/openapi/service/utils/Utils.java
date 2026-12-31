@@ -3,13 +3,14 @@ package com.newcoze.openapi.service.utils;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.newcoze.openapi.client.common.BaseResp;
 import com.newcoze.openapi.client.common.BaseResponse;
 import com.newcoze.openapi.client.exception.NewcozeApiException;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
-import retrofit2.HttpException;
 import retrofit2.Response;
 
 public class Utils {
@@ -34,7 +35,9 @@ public class Utils {
     try {
       Response<T> response = call.execute();
       if (!response.isSuccessful()) {
-        throw new HttpException(response);
+        ResponseBody errorBody = response.errorBody();
+        String errText = errorBody != null ? errorBody.string() : "";
+        throw parseHttpErrorException(response.code(), errText, getLogID(response));
       }
       T body = response.body();
 
@@ -42,6 +45,11 @@ public class Utils {
       String logID = getLogID(response);
       if (body instanceof BaseResponse) {
         BaseResponse<?> baseResponse = (BaseResponse<?>) body;
+        if ((logID == null || logID.isEmpty())
+            && baseResponse.getDetail() != null
+            && baseResponse.getDetail().getLogID() != null) {
+          logID = baseResponse.getDetail().getLogID();
+        }
         baseResponse.setLogID(logID);
 
         if (baseResponse.getData() instanceof BaseResp) {
@@ -74,7 +82,74 @@ public class Utils {
   }
 
   public static String getLogID(Response<?> response) {
+    if (response == null || response.raw() == null) {
+      return null;
+    }
     return response.raw().headers().get(LOG_HEADER);
+  }
+
+  /**
+   * Builds a {@link NewcozeApiException} from a non-2xx HTTP response body, shared by non-streaming
+   * and streaming error paths. A valid JSON envelope carrying both `code` and `msg` keeps its
+   * business code (falling back to the HTTP status only when `code` is not numeric) and clean
+   * message string; otherwise it falls back to the HTTP status code and a truncated plain-text
+   * snippet.
+   */
+  public static NewcozeApiException parseHttpErrorException(
+      int httpStatus, String body, String headerLogID) {
+    Integer code = null;
+    String msg = null;
+    String detailLogID = null;
+    boolean parsedEnvelope = false;
+
+    if (body != null && !body.trim().isEmpty()) {
+      try {
+        JsonNode root = getMapper().readTree(body);
+        if (root != null && root.isObject() && root.has("code") && root.has("msg")) {
+          parsedEnvelope = true;
+          JsonNode codeNode = root.get("code");
+          code =
+              (codeNode != null && codeNode.isNumber())
+                  ? Integer.valueOf(codeNode.asInt())
+                  : Integer.valueOf(httpStatus);
+          JsonNode msgNode = root.get("msg");
+          if (msgNode != null && msgNode.isTextual()) {
+            msg = msgNode.asText();
+          } else if (msgNode != null && !msgNode.isNull()) {
+            msg = msgNode.asText();
+          } else {
+            msg = "";
+          }
+          JsonNode detail = root.get("detail");
+          if (detail != null && detail.isObject()) {
+            JsonNode logNode = detail.get("logid");
+            if (logNode != null && logNode.isTextual()) {
+              detailLogID = logNode.asText();
+            }
+          }
+        }
+      } catch (Exception ignored) {
+        // Not valid JSON: fall back below.
+      }
+    }
+
+    if (!parsedEnvelope) {
+      code = Integer.valueOf(httpStatus);
+      msg = safeErrorSnippet(body);
+    }
+    String logID = (headerLogID != null && !headerLogID.isEmpty()) ? headerLogID : detailLogID;
+    return new NewcozeApiException(code.intValue(), msg, logID);
+  }
+
+  private static String safeErrorSnippet(String body) {
+    if (body == null || body.trim().isEmpty()) {
+      return "http exception";
+    }
+    String trimmed = body.trim();
+    if (trimmed.length() > 512) {
+      return trimmed.substring(0, 512);
+    }
+    return trimmed;
   }
 
   public static String toJson(Object obj) {

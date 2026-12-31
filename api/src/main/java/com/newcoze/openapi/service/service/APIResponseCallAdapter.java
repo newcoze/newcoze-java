@@ -35,30 +35,26 @@ public class APIResponseCallAdapter<R> implements CallAdapter<R, Call<R>> {
         Response<R> response = call.execute();
         if (!response.isSuccessful()) {
           logger.warn("HTTP error: " + response.code() + " " + response.message());
-          String errStr = "http exception";
-          try {
-            ResponseBody errorBody = response.errorBody();
-            if (errorBody != null) {
-              errStr = errorBody.string();
-              BaseResponse<?> baseResponse = Utils.fromJson(errStr, BaseResponse.class);
-              throw new NewcozeApiException(
-                  baseResponse.getCode(), baseResponse.getMsg(), Utils.getLogID(response));
-            }
-            throw new NewcozeApiException(
-                response.code(), "http exception", Utils.getLogID(response));
-          } catch (Exception e) {
-            // 解析json 失败会走到这，直接返回全量信息
-            throw new NewcozeApiException(response.code(), errStr, Utils.getLogID(response));
+          String errStr = "";
+          ResponseBody errorBody = response.errorBody();
+          if (errorBody != null) {
+            errStr = errorBody.string();
           }
+          throw Utils.parseHttpErrorException(response.code(), errStr, Utils.getLogID(response));
         }
 
         R body = response.body();
         if (body instanceof BaseResponse) {
           BaseResponse<?> baseResponse = (BaseResponse<?>) body;
-          if (baseResponse.getCode() != 0) {
+          if (baseResponse.getCode() != null && baseResponse.getCode() != 0) {
             logger.warn("API error: " + baseResponse.getCode() + " " + baseResponse.getMsg());
-            throw new NewcozeApiException(
-                baseResponse.getCode(), baseResponse.getMsg(), Utils.getLogID(response));
+            String logID = Utils.getLogID(response);
+            if ((logID == null || logID.isEmpty())
+                && baseResponse.getDetail() != null
+                && baseResponse.getDetail().getLogID() != null) {
+              logID = baseResponse.getDetail().getLogID();
+            }
+            throw new NewcozeApiException(baseResponse.getCode(), baseResponse.getMsg(), logID);
           }
         }
         return response;

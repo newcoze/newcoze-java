@@ -1,0 +1,239 @@
+package com.newcoze.openapi.service.service.workflow;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import com.newcoze.openapi.api.WorkflowChatAPI;
+import com.newcoze.openapi.api.WorkflowRunAPI;
+import com.newcoze.openapi.api.WorkflowRunHistoryAPI;
+import com.newcoze.openapi.client.common.ChatEvent;
+import com.newcoze.openapi.client.common.ChatEventType;
+import com.newcoze.openapi.client.exception.NewcozeApiException;
+import com.newcoze.openapi.client.workflows.chat.ChatInputMessage;
+import com.newcoze.openapi.client.workflows.chat.WorkflowChatReq;
+import com.newcoze.openapi.client.workflows.run.ResumeRunReq;
+import com.newcoze.openapi.client.workflows.run.RunWorkflowReq;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowEvent;
+import com.newcoze.openapi.client.workflows.run.model.WorkflowEventType;
+
+import io.reactivex.subscribers.TestSubscriber;
+import okhttp3.Headers;
+import okhttp3.MediaType;
+import okhttp3.ResponseBody;
+import retrofit2.Call;
+import retrofit2.Response;
+import retrofit2.mock.Calls;
+
+@SuppressWarnings("unchecked")
+public class StreamRaiseOnErrorContractTest {
+
+  @Mock private WorkflowRunAPI runAPI;
+  @Mock private WorkflowRunHistoryAPI historyAPI;
+  @Mock private WorkflowChatAPI chatAPI;
+
+  private WorkflowRunService runService;
+  private WorkflowChatService chatService;
+
+  private static final String WF_SSE =
+      "id: 0\nevent: Message\ndata: {\"content\":\"hello\"}\n\n"
+          + "id: 1\nevent: Error\ndata: {\"error_code\":305000002,\"error_message\":\"node boom\",\"debug_url\":\"http://example.com/d?workflow_id=1006056&space_id=1000002&execute_id=123\"}\n\n"
+          + "id: 2\nevent: Done\ndata: {}\n\n";
+
+  private static final String CHAT_SSE =
+      "event: conversation.message.delta\ndata: {\"content\":\"hi\"}\n\n"
+          + "event: error\ndata: {\"code\":4001,\"msg\":\"chat node failed\",\"debug_url\":\"http://example.com/d\"}\n\n";
+
+  private Response<ResponseBody> sseResponse(String body) {
+    ResponseBody rb =
+        ResponseBody.create(MediaType.parse("text/event-stream; charset=utf-8"), body);
+    return Response.success(
+        rb, Headers.of("Content-Type", "text/event-stream", "X-Log-ID", "sse-log-42"));
+  }
+
+  @BeforeEach
+  public void setUp() {
+    MockitoAnnotations.openMocks(this);
+    runService = new WorkflowRunService(runAPI, historyAPI);
+    chatService = new WorkflowChatService(chatAPI);
+  }
+
+  @Test
+  public void testWorkflowStreamRaisesOnErrorByDefault() throws InterruptedException {
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(WF_SSE)));
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(ts);
+
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertError(NewcozeApiException.class);
+    ts.assertValueCount(1);
+    ts.assertNotComplete();
+    NewcozeApiException ex = (NewcozeApiException) ts.errors().get(0);
+    assertEquals(305000002, ex.getCode());
+    assertEquals("node boom", ex.getMsg());
+    assertEquals("sse-log-42", ex.getLogID());
+    assertTrue(ex.getMessage().contains("305000002"));
+    assertTrue(ex.getMessage().contains("sse-log-42"));
+  }
+
+  @Test
+  public void testWorkflowStreamRaiseOnErrorFalseEmitsErrorItem() throws InterruptedException {
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(WF_SSE)));
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build(), false).subscribe(ts);
+
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertNoErrors();
+    ts.assertValueCount(3);
+    ts.assertComplete();
+    ts.assertValueAt(
+        1,
+        ev ->
+            ev.getEvent() == WorkflowEventType.ERROR && ev.getError().getErrorCode() == 305000002);
+  }
+
+  @Test
+  public void testWorkflowStreamResumeRaisesByDefaultAndCanDisable() throws InterruptedException {
+    ResumeRunReq req =
+        ResumeRunReq.builder()
+            .workflowID("wf-1")
+            .eventID("ev-1")
+            .resumeData("ok")
+            .interruptType(1)
+            .build();
+    when(runAPI.streamResume(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(WF_SSE)));
+
+    TestSubscriber<WorkflowEvent> tsDefault = new TestSubscriber<>();
+    runService.streamResume(req).subscribe(tsDefault);
+    assertTrue(tsDefault.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsDefault.assertError(NewcozeApiException.class);
+    assertEquals(305000002, ((NewcozeApiException) tsDefault.errors().get(0)).getCode());
+
+    TestSubscriber<WorkflowEvent> tsOff = new TestSubscriber<>();
+    runService.streamResume(req, false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertValueCount(3);
+  }
+
+  @Test
+  public void testChatStreamRaisesOnErrorByDefaultAndCanDisable() throws InterruptedException {
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(CHAT_SSE)));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+
+    TestSubscriber<ChatEvent> ts = new TestSubscriber<>();
+    chatService.stream(req).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertError(NewcozeApiException.class);
+    ts.assertValueCount(1);
+    ts.assertNotComplete();
+    NewcozeApiException ex = (NewcozeApiException) ts.errors().get(0);
+    assertEquals(4001, ex.getCode());
+    assertEquals("chat node failed", ex.getMsg());
+    assertEquals("sse-log-42", ex.getLogID());
+
+    TestSubscriber<ChatEvent> tsOff = new TestSubscriber<>();
+    chatService.stream(req, false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertValueCount(2);
+    tsOff.assertComplete();
+    tsOff.assertValueAt(
+        1,
+        ev ->
+            ev.getEvent() == ChatEventType.ERROR
+                && ev.getError() != null
+                && ev.getError().getCode() == 4001);
+  }
+
+  @Test
+  public void testWorkflowErrorFrameWithoutIdUsesPayloadLogID() throws InterruptedException {
+    String sse =
+        "event: Error\ndata: {\"error_code\":305000009,\"error_message\":\"no id frame\",\"logid\":\"payload-log-77\",\"debug_url\":\"http://d\"}\n";
+    ResponseBody rb = ResponseBody.create(MediaType.parse("text/event-stream"), sse);
+    Response<ResponseBody> resp =
+        Response.success(rb, Headers.of("Content-Type", "text/event-stream"));
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(resp));
+
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertError(NewcozeApiException.class);
+    NewcozeApiException ex = (NewcozeApiException) ts.errors().get(0);
+    assertEquals(305000009, ex.getCode());
+    assertEquals("no id frame", ex.getMsg());
+    assertEquals("payload-log-77", ex.getLogID());
+
+    TestSubscriber<WorkflowEvent> tsOff = new TestSubscriber<>();
+    when(runAPI.stream(any(), any()))
+        .thenAnswer(
+            inv -> {
+              ResponseBody rb2 = ResponseBody.create(MediaType.parse("text/event-stream"), sse);
+              return Calls.response(
+                  Response.success(rb2, Headers.of("Content-Type", "text/event-stream")));
+            });
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build(), false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertValueCount(1);
+    assertEquals("http://d", tsOff.values().get(0).getError().getDebugUrl());
+  }
+
+  @Test
+  public void testChatRaiseOnErrorFalseContinuesToDoneAndPayloadLogID()
+      throws InterruptedException {
+    String sse =
+        "event: error\ndata: {\"code\":4002,\"msg\":\"bad node\",\"logid\":\"chat-payload-lg\"}\n\n"
+            + "event: done\ndata: {}\n\n";
+    when(chatAPI.stream(any(), any()))
+        .thenAnswer(
+            inv ->
+                Calls.response(
+                    Response.success(
+                        ResponseBody.create(MediaType.parse("text/event-stream"), sse),
+                        Headers.of("Content-Type", "text/event-stream"))));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+
+    TestSubscriber<ChatEvent> tsDefault = new TestSubscriber<>();
+    chatService.stream(req).subscribe(tsDefault);
+    assertTrue(tsDefault.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsDefault.assertError(NewcozeApiException.class);
+    assertEquals("chat-payload-lg", ((NewcozeApiException) tsDefault.errors().get(0)).getLogID());
+
+    TestSubscriber<ChatEvent> tsOff = new TestSubscriber<>();
+    chatService.stream(req, false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertComplete();
+    tsOff.assertValueCount(2);
+    assertEquals(ChatEventType.ERROR, tsOff.values().get(0).getEvent());
+    assertEquals(ChatEventType.DONE, tsOff.values().get(1).getEvent());
+  }
+
+  @Test
+  public void testCallLevelOverloads() throws InterruptedException {
+    Call<ResponseBody> okCall = mock(Call.class);
+    when(okCall.clone()).thenReturn(okCall);
+    Call<ResponseBody> call = Calls.response(sseResponse(WF_SSE));
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    WorkflowRunService.stream(call, false).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertNoErrors();
+    ts.assertValueCount(3);
+  }
+}

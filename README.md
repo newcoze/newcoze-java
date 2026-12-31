@@ -64,12 +64,31 @@ try {
 ## Streaming
 
 Streaming endpoints return a `Flowable` that has to be subscribed to, and the client
-should be shut down when it is no longer needed:
+should be shut down when it is no longer needed.
+
+By default `raiseOnError` is **true**: pre-stream HTTP non-2xx responses raise
+`NewcozeApiException` (parsed from the JSON `code`/`msg`/`detail.logid` or `X-Log-ID` header,
+falling back to HTTP status for non-JSON bodies), and an SSE `Error` event (or chat `error`
+event) emitted mid-stream also terminates the stream via `onError` with a
+`NewcozeApiException` carrying the business code, clean message, and logid. Pass `false` to
+the `raiseOnError` overload to instead emit the Error event as a regular stream item:
 
 ```java
-Flowable<ChatEvent> flow = client.workflows().chat().stream(req);
+Flowable<ChatEvent> flow = client.workflows().chat().stream(req);              // raises onError on SSE error
+Flowable<ChatEvent> legacy = client.workflows().chat().stream(req, false);    // emits error item
+Flowable<WorkflowEvent> runFlow = client.workflows().runs().stream(runReq, false);
+Flowable<WorkflowEvent> resumeFlow = client.workflows().runs().streamResume(resumeReq, false);
 flow.subscribe(...);
 client.shutdownExecutor();
+```
+
+`RunWorkflowReq.parameters` accepts either a `Map<String, Object>` or a JSON string:
+
+```java
+RunWorkflowReq req = RunWorkflowReq.builder()
+    .workflowID("1001")
+    .parameters("{\"query\":\"hi\"}") // or Map.of("query", "hi")
+    .build();
 ```
 
 ## Examples

@@ -94,7 +94,7 @@ public class WorkFlowRunServiceTest {
     // 模拟 API 调用
     Call<ResponseBody> call = Calls.response(responseBody);
     TestSubscriber<WorkflowEvent> testSubscriber = new TestSubscriber<>();
-    stream(call).subscribe(testSubscriber);
+    stream(call, false).subscribe(testSubscriber);
 
     testSubscriber.awaitTerminalEvent(5, TimeUnit.SECONDS);
 
