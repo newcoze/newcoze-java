@@ -2,7 +2,6 @@ package com.newcoze.openapi.service.service.common;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.newcoze.openapi.client.common.ChatEvent;
@@ -25,26 +24,28 @@ public class ChatEventCallback extends AbstractEventCallback<ChatEvent> {
   @Override
   protected boolean processLine(String line, BufferedReader reader, String logID)
       throws IOException {
-    if (line.startsWith("event:")) {
-      String event = line.substring(6).trim();
-      String dataLine = reader.readLine();
-      if (dataLine == null || !dataLine.startsWith("data:")) {
-        return false;
-      }
-      String data = dataLine.substring(5).trim();
-
-      Map<String, String> eventLine = new HashMap<>();
-      eventLine.put("event", event);
-      eventLine.put("data", data);
-
-      ChatEvent eventData = ChatEvent.parseEvent(eventLine, logID, raiseOnError);
-      if (eventData == null) {
-        return false;
-      }
-
-      emitter.onNext(eventData);
-      return ChatEventType.DONE.equals(eventData.getEvent());
+    if (line == null || line.isEmpty()) {
+      return false;
     }
-    return false;
+    Map<String, String> eventLine = readEventBlock(line, reader);
+    String event = eventLine.get("event");
+    if (event == null || event.isEmpty()) {
+      return false;
+    }
+    if (!eventLine.containsKey("data")) {
+      ChatEventType evType = ChatEventType.fromString(event);
+      if (!ChatEventType.DONE.equals(evType) && !ChatEventType.ERROR.equals(evType)) {
+        return false;
+      }
+      eventLine.put("data", "");
+    }
+
+    ChatEvent eventData = ChatEvent.parseEvent(eventLine, logID, raiseOnError);
+    if (eventData == null) {
+      return false;
+    }
+
+    emitter.onNext(eventData);
+    return ChatEventType.DONE.equals(eventData.getEvent());
   }
 }

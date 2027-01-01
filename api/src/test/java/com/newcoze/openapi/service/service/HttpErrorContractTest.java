@@ -175,4 +175,25 @@ public class HttpErrorContractTest {
     assertEquals("knowledge not exist", ex.getMsg());
     assertEquals("stream-detail-lg", ex.getLogID());
   }
+
+  @Test
+  public void testParseHttpErrorCodeZeroMissingMsgAndAliases() {
+    NewcozeApiException zeroCode =
+        Utils.parseHttpErrorException(400, "{\"code\":0,\"msg\":\"bad request\"}", "lg-zero");
+    assertEquals(400, zeroCode.getCode());
+    assertEquals("bad request", zeroCode.getMsg());
+    assertEquals("lg-zero", zeroCode.getLogID());
+
+    NewcozeApiException noMsg =
+        Utils.parseHttpErrorException(400, "{\"code\":4001}", null);
+    assertEquals(4001, noMsg.getCode());
+    assertEquals("", noMsg.getMsg());
+
+    NewcozeApiException alias =
+        Utils.parseHttpErrorException(
+            422, "{\"error_code\":2001,\"error_msg\":\"alias error\",\"detail\":{\"logid\":\"lg-alias\"}}", null);
+    assertEquals(2001, alias.getCode());
+    assertEquals("alias error", alias.getMsg());
+    assertEquals("lg-alias", alias.getLogID());
+  }
 }

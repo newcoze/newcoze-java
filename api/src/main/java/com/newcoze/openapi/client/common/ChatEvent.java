@@ -48,9 +48,17 @@ public class ChatEvent extends BaseResp {
       } catch (RuntimeException e) {
         error = ChatError.builder().msg(data != null ? data.trim() : "").build();
       }
+      if (error == null) {
+        error = ChatError.builder().msg(data != null ? data.trim() : "").build();
+      }
       String errLogID = (logID != null && !logID.isEmpty()) ? logID : error.getLogid();
       if (raiseOnError) {
-        throw new NewcozeApiException(error.getCode(), error.getMsg(), errLogID);
+        int code = error.getCode() != 0 ? error.getCode() : -1;
+        String msg =
+            (error.getMsg() != null && !error.getMsg().isEmpty())
+                ? error.getMsg()
+                : "chat stream failed with error event";
+        throw new NewcozeApiException(code, msg, errLogID);
       }
       return ChatEvent.builder().event(eventType).error(error).logID(errLogID).build();
     }

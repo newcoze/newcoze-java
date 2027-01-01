@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -54,10 +56,16 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
               return;
             }
 
+            ResponseBody body = response.body();
+            if (body == null) {
+              emitter.onComplete();
+              return;
+            }
+
             // 检查 response body 是否为 BaseResponse 格式
             String contentType = response.headers().get("Content-Type");
             if (contentType != null && contentType.contains("application/json")) {
-              String respStr = response.body().string();
+              String respStr = body.string();
               try {
                 BaseResponse<?> baseResp = mapper.readValue(respStr, BaseResponse.class);
                 if (baseResp.getCode() != null && baseResp.getCode() != 0) {
@@ -83,7 +91,7 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
               }
             }
 
-            InputStream in = response.body().byteStream();
+            InputStream in = body.byteStream();
             reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             String line;
 
@@ -104,12 +112,42 @@ public abstract class AbstractEventCallback<T> implements Callback<ResponseBody>
               } catch (IOException e) {
                 // do nothing
               }
-              if (response.body() != null) {
-                response.body().close();
-              }
+            }
+            if (response.body() != null) {
+              response.body().close();
             }
           }
         });
+  }
+
+  protected Map<String, String> readEventBlock(String firstLine, BufferedReader reader)
+      throws IOException {
+    Map<String, String> fields = new HashMap<>();
+    StringBuilder dataBuilder = new StringBuilder();
+    boolean hasData = false;
+
+    String current = firstLine;
+    while (current != null && !current.isEmpty()) {
+      if (!current.startsWith(":")) {
+        if (current.startsWith("id:")) {
+          fields.put("id", current.substring(3).trim());
+        } else if (current.startsWith("event:")) {
+          fields.put("event", current.substring(6).trim());
+        } else if (current.startsWith("data:")) {
+          if (hasData) {
+            dataBuilder.append('\n');
+          }
+          dataBuilder.append(current.substring(5).trim());
+          hasData = true;
+        }
+      }
+      current = reader.readLine();
+    }
+
+    if (hasData) {
+      fields.put("data", dataBuilder.toString());
+    }
+    return fields;
   }
 
   protected abstract boolean processLine(String line, BufferedReader reader, String logID)

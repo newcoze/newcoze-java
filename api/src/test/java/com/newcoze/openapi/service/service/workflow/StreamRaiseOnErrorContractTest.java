@@ -236,4 +236,86 @@ public class StreamRaiseOnErrorContractTest {
     ts.assertNoErrors();
     ts.assertValueCount(3);
   }
+
+  @Test
+  public void testNullJsonErrorDataAndZeroCodeNormalization() throws InterruptedException {
+    String wfNullSse = "event: Error\ndata: null\n\n";
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(wfNullSse)));
+
+    TestSubscriber<WorkflowEvent> wfTs = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(wfTs);
+    assertTrue(wfTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    wfTs.assertError(NewcozeApiException.class);
+    NewcozeApiException wfEx = (NewcozeApiException) wfTs.errors().get(0);
+    assertEquals(-1, wfEx.getCode());
+
+    String chatNullSse = "event: error\ndata: null\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(chatNullSse)));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+    TestSubscriber<ChatEvent> chatNullTs = new TestSubscriber<>();
+    chatService.stream(req).subscribe(chatNullTs);
+    assertTrue(chatNullTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    chatNullTs.assertError(NewcozeApiException.class);
+    assertEquals(-1, ((NewcozeApiException) chatNullTs.errors().get(0)).getCode());
+
+    String chatZeroSse = "event: error\ndata: {\"code\":0,\"msg\":\"\"}\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(chatZeroSse)));
+    TestSubscriber<ChatEvent> chatZeroTs = new TestSubscriber<>();
+    chatService.stream(req).subscribe(chatZeroTs);
+    assertTrue(chatZeroTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    chatZeroTs.assertError(NewcozeApiException.class);
+    NewcozeApiException chatZeroEx = (NewcozeApiException) chatZeroTs.errors().get(0);
+    assertEquals(-1, chatZeroEx.getCode());
+    assertEquals("chat stream failed with error event", chatZeroEx.getMsg());
+  }
+
+  @Test
+  public void testSseBlockAccumulationWithCommentsAndOutOfOrderFields()
+      throws InterruptedException {
+    String wfSse =
+        ": keepalive\n\nretry: 3000\nevent: Message\nid: 7\ndata: {\"content\":\"ok\"}\n\n"
+            + "event: Done\ndata: {}\n\n";
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(wfSse)));
+    TestSubscriber<WorkflowEvent> wfTs = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(wfTs);
+    assertTrue(wfTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    wfTs.assertNoErrors();
+    wfTs.assertComplete();
+    wfTs.assertValueCount(2);
+    assertEquals(7, wfTs.values().get(0).getId());
+    assertEquals("ok", wfTs.values().get(0).getMessage().getContent());
+
+    String chatSse =
+        ": comment\nid: 5\nevent: conversation.message.delta\ndata: {\"content\":\"hello\"}\n\n"
+            + "event: done\ndata: {}\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(chatSse)));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+    TestSubscriber<ChatEvent> chatTs = new TestSubscriber<>();
+    chatService.stream(req).subscribe(chatTs);
+    assertTrue(chatTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    chatTs.assertNoErrors();
+    chatTs.assertComplete();
+    chatTs.assertValueCount(2);
+    assertEquals("hello", chatTs.values().get(0).getMessage().getContent());
+  }
+
+  @Test
+  public void testNullResponseBodyCompletesCleanly() throws InterruptedException {
+    Response<ResponseBody> nullBodyResp = Response.success(null);
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(nullBodyResp));
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertNoErrors();
+    ts.assertComplete();
+    ts.assertNoValues();
+  }
 }

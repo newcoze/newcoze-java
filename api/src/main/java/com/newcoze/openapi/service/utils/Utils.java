@@ -105,21 +105,37 @@ public class Utils {
     if (body != null && !body.trim().isEmpty()) {
       try {
         JsonNode root = getMapper().readTree(body);
-        if (root != null && root.isObject() && root.has("code") && root.has("msg")) {
+        if (root != null
+            && root.isObject()
+            && (root.has("code")
+                || root.has("error_code")
+                || root.has("msg")
+                || root.has("error_msg"))) {
           parsedEnvelope = true;
-          JsonNode codeNode = root.get("code");
-          code =
-              (codeNode != null && codeNode.isNumber())
-                  ? Integer.valueOf(codeNode.asInt())
-                  : Integer.valueOf(httpStatus);
-          JsonNode msgNode = root.get("msg");
-          if (msgNode != null && msgNode.isTextual()) {
+          JsonNode codeNode = root.has("code") ? root.get("code") : root.get("error_code");
+          int parsedCode = (codeNode != null && codeNode.isNumber()) ? codeNode.asInt() : 0;
+          if (parsedCode == 0 && root.has("code") && root.has("error_code")) {
+            JsonNode altCodeNode = root.get("error_code");
+            if (altCodeNode != null && altCodeNode.isNumber()) {
+              parsedCode = altCodeNode.asInt();
+            }
+          }
+          code = parsedCode != 0 ? Integer.valueOf(parsedCode) : Integer.valueOf(httpStatus);
+
+          JsonNode msgNode = root.has("msg") ? root.get("msg") : root.get("error_msg");
+          if (msgNode != null && !msgNode.isNull()) {
             msg = msgNode.asText();
-          } else if (msgNode != null && !msgNode.isNull()) {
-            msg = msgNode.asText();
-          } else {
+          }
+          if ((msg == null || msg.isEmpty()) && root.has("error_msg")) {
+            JsonNode altMsgNode = root.get("error_msg");
+            if (altMsgNode != null && !altMsgNode.isNull()) {
+              msg = altMsgNode.asText();
+            }
+          }
+          if (msg == null) {
             msg = "";
           }
+
           JsonNode detail = root.get("detail");
           if (detail != null && detail.isObject()) {
             JsonNode logNode = detail.get("logid");

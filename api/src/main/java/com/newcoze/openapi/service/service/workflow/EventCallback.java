@@ -2,7 +2,6 @@ package com.newcoze.openapi.service.service.workflow;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.newcoze.openapi.client.exception.NewcozeApiException;
@@ -27,33 +26,24 @@ public class EventCallback extends AbstractEventCallback<WorkflowEvent> {
   @Override
   protected boolean processLine(String line, BufferedReader reader, String logID)
       throws IOException {
-    if (line == null) {
+    if (line == null || line.isEmpty()) {
       return false;
     }
-    String id = "0";
-    String event;
-    if (line.startsWith("id:")) {
-      id = line.substring(3).trim();
-      String idLine = reader.readLine();
-      if (idLine == null || !idLine.startsWith("event:")) {
+    Map<String, String> eventLine = readEventBlock(line, reader);
+    String event = eventLine.get("event");
+    if (event == null || event.isEmpty()) {
+      return false;
+    }
+    if (!eventLine.containsKey("id")) {
+      eventLine.put("id", "0");
+    }
+    if (!eventLine.containsKey("data")) {
+      WorkflowEventType evType = WorkflowEventType.fromString(event);
+      if (!WorkflowEventType.DONE.equals(evType) && !WorkflowEventType.ERROR.equals(evType)) {
         return false;
       }
-      event = idLine.substring(6).trim();
-    } else if (line.startsWith("event:")) {
-      event = line.substring(6).trim();
-    } else {
-      return false;
+      eventLine.put("data", "");
     }
-    String dataLine = reader.readLine();
-    if (dataLine == null || !dataLine.startsWith("data:")) {
-      return false;
-    }
-    String data = dataLine.substring(5).trim();
-
-    Map<String, String> eventLine = new HashMap<>();
-    eventLine.put("id", id);
-    eventLine.put("event", event);
-    eventLine.put("data", data);
 
     WorkflowEvent eventData = WorkflowEvent.parseEvent(eventLine, logID);
 
