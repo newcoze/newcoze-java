@@ -146,38 +146,37 @@ public class Utils {
     if (body != null && !body.trim().isEmpty()) {
       try {
         JsonNode root = getMapper().readTree(body);
-        if (root != null
-            && root.isObject()
-            && (root.has("code")
-                || root.has("error_code")
-                || root.has("msg")
-                || root.has("error_msg")
-                || root.has("error_message")
-                || root.has("message"))) {
-          parsedEnvelope = true;
-          Integer parsedCode = parseIntNode(root.get("code"));
-          if (parsedCode == null || parsedCode.intValue() == 0) {
-            Integer altCode = parseIntNode(root.get("error_code"));
-            if (altCode != null && altCode.intValue() != 0) {
-              parsedCode = altCode;
-            }
-          }
-          code =
-              (parsedCode != null && parsedCode.intValue() != 0)
-                  ? parsedCode
-                  : Integer.valueOf(httpStatus);
-
-          msg = firstNonEmptyText(root, "msg", "error_msg", "error_message", "message");
-          if (msg == null) {
-            msg = "";
-          }
-
+        if (root != null && root.isObject()) {
           JsonNode detail = root.get("detail");
           if (detail != null && detail.isObject()) {
             detailLogID = firstNonEmptyText(detail, "logid");
           }
           if (detailLogID == null) {
             detailLogID = firstNonEmptyText(root, "logid");
+          }
+          if (root.has("code")
+              || root.has("error_code")
+              || root.has("msg")
+              || root.has("error_msg")
+              || root.has("error_message")
+              || root.has("message")) {
+            parsedEnvelope = true;
+            Integer parsedCode = parseIntNode(root.get("code"));
+            if (parsedCode == null || parsedCode.intValue() == 0) {
+              Integer altCode = parseIntNode(root.get("error_code"));
+              if (altCode != null && altCode.intValue() != 0) {
+                parsedCode = altCode;
+              }
+            }
+            code =
+                (parsedCode != null && parsedCode.intValue() != 0)
+                    ? parsedCode
+                    : Integer.valueOf(httpStatus);
+
+            msg = firstNonEmptyText(root, "msg", "error_msg", "error_message", "message");
+            if (msg == null) {
+              msg = "";
+            }
           }
         }
       } catch (Exception ignored) {

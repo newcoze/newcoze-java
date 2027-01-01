@@ -1,5 +1,8 @@
 package com.newcoze.openapi.client.workflows.run;
 
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.newcoze.openapi.client.common.BaseReq;
 
@@ -33,4 +36,14 @@ public class RunWorkflowReq extends BaseReq {
 
   @JsonProperty("workflow_version")
   private String workflowVersion;
+
+  /**
+   * Compatibility helper returning {@link #parameters} as a {@code Map<String, Object>} when a map
+   * was supplied, or {@code null} otherwise (e.g. when a raw JSON {@code String} was supplied).
+   */
+  @JsonIgnore
+  @SuppressWarnings("unchecked")
+  public Map<String, Object> getParametersAsMap() {
+    return parameters instanceof Map ? (Map<String, Object>) parameters : null;
+  }
 }

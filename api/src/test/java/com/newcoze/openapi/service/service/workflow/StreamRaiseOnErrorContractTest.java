@@ -442,4 +442,71 @@ public class StreamRaiseOnErrorContractTest {
     assertEquals("chat-top-log", tsOff.values().get(0).getError().getLogid());
     assertEquals("http://d/c", tsOff.values().get(0).getError().getDebugUrl());
   }
+
+  @Test
+  public void testRaiseOnErrorFalseNormalizesZeroErrorCodeToMinusOne()
+      throws InterruptedException {
+    String wfNullSse = "event: Error\ndata: null\n\n";
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(wfNullSse)));
+    TestSubscriber<WorkflowEvent> wfNullTs = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build(), false).subscribe(wfNullTs);
+    assertTrue(wfNullTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    wfNullTs.assertNoErrors();
+    wfNullTs.assertValueCount(1);
+    assertEquals(WorkflowEventType.ERROR, wfNullTs.values().get(0).getEvent());
+    assertEquals(-1, wfNullTs.values().get(0).getError().getErrorCode());
+
+    String wfZeroSse = "event: Error\ndata: {\"error_code\":0,\"error_message\":\"zero\"}\n\n";
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(wfZeroSse)));
+    TestSubscriber<WorkflowEvent> wfZeroTs = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build(), false).subscribe(wfZeroTs);
+    assertTrue(wfZeroTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    wfZeroTs.assertNoErrors();
+    wfZeroTs.assertValueCount(1);
+    assertEquals(-1, wfZeroTs.values().get(0).getError().getErrorCode());
+    assertEquals("zero", wfZeroTs.values().get(0).getError().getErrorMessage());
+
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+
+    String chatNullSse = "event: error\ndata: null\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(chatNullSse)));
+    TestSubscriber<ChatEvent> chatNullTs = new TestSubscriber<>();
+    chatService.stream(req, false).subscribe(chatNullTs);
+    assertTrue(chatNullTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    chatNullTs.assertNoErrors();
+    chatNullTs.assertValueCount(1);
+    assertEquals(ChatEventType.ERROR, chatNullTs.values().get(0).getEvent());
+    assertEquals(-1, chatNullTs.values().get(0).getError().getCode());
+
+    String chatZeroSse = "event: error\ndata: {\"code\":0,\"msg\":\"zero\"}\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(chatZeroSse)));
+    TestSubscriber<ChatEvent> chatZeroTs = new TestSubscriber<>();
+    chatService.stream(req, false).subscribe(chatZeroTs);
+    assertTrue(chatZeroTs.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    chatZeroTs.assertNoErrors();
+    chatZeroTs.assertValueCount(1);
+    assertEquals(-1, chatZeroTs.values().get(0).getError().getCode());
+    assertEquals("zero", chatZeroTs.values().get(0).getError().getMsg());
+  }
+
+  @Test
+  public void testRunWorkflowReqGetParametersAsMapHelper() {
+    java.util.Map<String, Object> params = java.util.Collections.singletonMap("k", "v");
+    RunWorkflowReq mapReq =
+        RunWorkflowReq.builder().workflowID("wf-1").parameters(params).build();
+    assertSame(params, mapReq.getParametersAsMap());
+    String json = com.newcoze.openapi.service.utils.Utils.toJson(mapReq);
+    assertFalse(json.contains("parametersAsMap"));
+
+    RunWorkflowReq strReq =
+        RunWorkflowReq.builder().workflowID("wf-1").parameters("{\"k\":\"v\"}").build();
+    assertNull(strReq.getParametersAsMap());
+
+    RunWorkflowReq nullReq = RunWorkflowReq.builder().workflowID("wf-1").build();
+    assertNull(nullReq.getParametersAsMap());
+  }
 }

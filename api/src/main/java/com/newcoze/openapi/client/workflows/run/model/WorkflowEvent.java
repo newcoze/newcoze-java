@@ -67,6 +67,9 @@ public class WorkflowEvent extends BaseResp {
     if (error == null) {
       error = WorkflowEventError.builder().errorMessage(data != null ? data.trim() : "").build();
     }
+    if (error.getErrorCode() == 0) {
+      error.setErrorCode(-1);
+    }
     String effectiveLogID = (logID != null && !logID.isEmpty()) ? logID : error.getLogid();
     return WorkflowEvent.builder()
         .id(id)

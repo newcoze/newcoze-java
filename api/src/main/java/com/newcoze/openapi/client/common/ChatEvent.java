@@ -51,6 +51,9 @@ public class ChatEvent extends BaseResp {
       if (error == null) {
         error = ChatError.builder().msg(data != null ? data.trim() : "").build();
       }
+      if (error.getCode() == 0) {
+        error.setCode(-1);
+      }
       String errLogID = (logID != null && !logID.isEmpty()) ? logID : error.getLogid();
       if (raiseOnError) {
         int code = error.getCode() != 0 ? error.getCode() : -1;

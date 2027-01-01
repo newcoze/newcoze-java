@@ -214,4 +214,24 @@ public class HttpErrorContractTest {
     assertEquals("str error_message", stringErrorCodeErrorMessage.getMsg());
     assertEquals("lg-str-2", stringErrorCodeErrorMessage.getLogID());
   }
+
+  @Test
+  public void testNonEnvelopeJsonStillExtractsDetailAndTopLevelLogId() {
+    String detailOnly = "{\"detail\":{\"logid\":\"det-99\"},\"foo\":\"bar\"}";
+    NewcozeApiException exDetail = Utils.parseHttpErrorException(502, detailOnly, null);
+    assertEquals(502, exDetail.getCode());
+    assertEquals(detailOnly, exDetail.getMsg());
+    assertEquals("det-99", exDetail.getLogID());
+
+    String topLevel = "{\"logid\":\"top-99\",\"foo\":\"bar\"}";
+    NewcozeApiException exTop = Utils.parseHttpErrorException(503, topLevel, "");
+    assertEquals(503, exTop.getCode());
+    assertEquals(topLevel, exTop.getMsg());
+    assertEquals("top-99", exTop.getLogID());
+
+    NewcozeApiException exHeaderWins =
+        Utils.parseHttpErrorException(502, detailOnly, "hdr-log-1");
+    assertEquals(502, exHeaderWins.getCode());
+    assertEquals("hdr-log-1", exHeaderWins.getLogID());
+  }
 }
