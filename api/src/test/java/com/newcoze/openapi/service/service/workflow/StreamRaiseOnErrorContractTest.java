@@ -318,4 +318,71 @@ public class StreamRaiseOnErrorContractTest {
     ts.assertComplete();
     ts.assertNoValues();
   }
+
+  @Test
+  public void testWorkflowLowercaseErrorEventAndCodeMsgAliases() throws InterruptedException {
+    String sse =
+        "event: message\ndata: {\"content\":\"part\"}\n\n"
+            + "event: error\ndata: {\"code\":\"4100\",\"msg\":\"bad\"}\n\n"
+            + "event: done\ndata: {}\n\n";
+    when(runAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(sse)));
+
+    TestSubscriber<WorkflowEvent> ts = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertError(NewcozeApiException.class);
+    ts.assertValueCount(1);
+    assertEquals(WorkflowEventType.MESSAGE, ts.values().get(0).getEvent());
+    NewcozeApiException ex = (NewcozeApiException) ts.errors().get(0);
+    assertEquals(4100, ex.getCode());
+    assertEquals("bad", ex.getMsg());
+
+    String sseDetail =
+        "event: error\ndata: {\"code\":\"4101\",\"message\":\"bad detail\",\"detail\":{\"logid\":\"det-log-9\"},\"debug_url\":\"http://d/1\"}\n\n";
+    when(runAPI.stream(any(), any()))
+        .thenAnswer(
+            inv ->
+                Calls.response(
+                    Response.success(
+                        ResponseBody.create(MediaType.parse("text/event-stream"), sseDetail),
+                        Headers.of("Content-Type", "text/event-stream"))));
+
+    TestSubscriber<WorkflowEvent> tsDetail = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build()).subscribe(tsDetail);
+    assertTrue(tsDetail.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsDetail.assertError(NewcozeApiException.class);
+    NewcozeApiException ex2 = (NewcozeApiException) tsDetail.errors().get(0);
+    assertEquals(4101, ex2.getCode());
+    assertEquals("bad detail", ex2.getMsg());
+    assertEquals("det-log-9", ex2.getLogID());
+
+    TestSubscriber<WorkflowEvent> tsOff = new TestSubscriber<>();
+    runService.stream(RunWorkflowReq.builder().workflowID("wf-1").build(), false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertValueCount(1);
+    assertEquals(WorkflowEventType.ERROR, tsOff.values().get(0).getEvent());
+    assertEquals(4101, tsOff.values().get(0).getError().getErrorCode());
+    assertEquals("bad detail", tsOff.values().get(0).getError().getErrorMessage());
+    assertEquals("det-log-9", tsOff.values().get(0).getError().getLogid());
+    assertEquals("http://d/1", tsOff.values().get(0).getError().getDebugUrl());
+  }
+
+  @Test
+  public void testChatCaseInsensitiveErrorEvent() throws InterruptedException {
+    String sse = "event: ERROR\ndata: {\"code\":4102,\"msg\":\"upper err\"}\n\n";
+    when(chatAPI.stream(any(), any())).thenAnswer(inv -> Calls.response(sseResponse(sse)));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+    TestSubscriber<ChatEvent> ts = new TestSubscriber<>();
+    chatService.stream(req).subscribe(ts);
+    assertTrue(ts.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts.assertError(NewcozeApiException.class);
+    NewcozeApiException ex = (NewcozeApiException) ts.errors().get(0);
+    assertEquals(4102, ex.getCode());
+    assertEquals("upper err", ex.getMsg());
+  }
 }

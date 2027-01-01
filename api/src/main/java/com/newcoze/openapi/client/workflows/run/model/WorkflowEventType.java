@@ -44,10 +44,10 @@ public class WorkflowEventType {
       return new WorkflowEventType("");
     }
 
-    if (value.equals(MESSAGE.getValue())) return MESSAGE;
-    if (value.equals(ERROR.getValue())) return ERROR;
-    if (value.equals(DONE.getValue())) return DONE;
-    if (value.equals(INTERRUPT.getValue())) return INTERRUPT;
+    if (value.equalsIgnoreCase(MESSAGE.getValue())) return MESSAGE;
+    if (value.equalsIgnoreCase(ERROR.getValue())) return ERROR;
+    if (value.equalsIgnoreCase(DONE.getValue())) return DONE;
+    if (value.equalsIgnoreCase(INTERRUPT.getValue())) return INTERRUPT;
 
     return new WorkflowEventType(value);
   }

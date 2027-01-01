@@ -71,7 +71,7 @@ public class ChatEventType {
     };
 
     for (ChatEventType type : types) {
-      if (type.value.equals(value)) {
+      if (type.value.equalsIgnoreCase(value)) {
         return type;
       }
     }
