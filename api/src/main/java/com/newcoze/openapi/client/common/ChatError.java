@@ -2,6 +2,7 @@ package com.newcoze.openapi.client.common;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.newcoze.openapi.service.utils.Utils;
 
 import lombok.AllArgsConstructor;
@@ -21,7 +22,7 @@ public class ChatError {
 
   /** The error message. A string type. */
   @JsonProperty("msg")
-  @JsonAlias({"error_message"})
+  @JsonAlias({"error_message", "error_msg", "message"})
   private String msg;
 
   /** The debug url of the failed execution, optional. */
@@ -33,6 +34,42 @@ public class ChatError {
   private String logid;
 
   public static ChatError fromJson(String json) {
-    return Utils.fromJson(json, ChatError.class);
+    if (json == null || json.trim().isEmpty()) {
+      return null;
+    }
+    JsonNode root;
+    try {
+      root = Utils.getMapper().readTree(json);
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+    if (root == null || !root.isObject()) {
+      return null;
+    }
+
+    Integer code = Utils.parseIntNode(root.get("code"));
+    if (code == null || code == 0) {
+      Integer alt = Utils.parseIntNode(root.get("error_code"));
+      if (alt != null && (alt != 0 || code == null)) {
+        code = alt;
+      }
+    }
+
+    String msg = Utils.firstNonEmptyText(root, "msg", "error_message", "error_msg", "message");
+    String debugUrl = Utils.firstNonEmptyText(root, "debug_url");
+    String logid = Utils.firstNonEmptyText(root, "logid");
+    if (logid == null) {
+      JsonNode detail = root.get("detail");
+      if (detail != null && detail.isObject()) {
+        logid = Utils.firstNonEmptyText(detail, "logid");
+      }
+    }
+
+    return ChatError.builder()
+        .code(code != null ? code : 0)
+        .msg(msg)
+        .debugUrl(debugUrl)
+        .logid(logid)
+        .build();
   }
 }

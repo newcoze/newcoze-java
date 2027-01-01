@@ -385,4 +385,61 @@ public class StreamRaiseOnErrorContractTest {
     assertEquals(4102, ex.getCode());
     assertEquals("upper err", ex.getMsg());
   }
+
+  @Test
+  public void testChatErrorEventStringCodeAliasesAndDetailLogID() throws InterruptedException {
+    String sse1 =
+        "event: error\ndata: {\"code\":\"4100\",\"message\":\"chat string code\",\"detail\":{\"logid\":\"chat-det-log\"}}\n\n";
+    when(chatAPI.stream(any(), any()))
+        .thenAnswer(
+            inv ->
+                Calls.response(
+                    Response.success(
+                        ResponseBody.create(MediaType.parse("text/event-stream"), sse1),
+                        Headers.of("Content-Type", "text/event-stream"))));
+    WorkflowChatReq req =
+        WorkflowChatReq.builder()
+            .workflowID("wf-chat")
+            .message(ChatInputMessage.buildText("hi"))
+            .build();
+
+    TestSubscriber<ChatEvent> ts1 = new TestSubscriber<>();
+    chatService.stream(req).subscribe(ts1);
+    assertTrue(ts1.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts1.assertError(NewcozeApiException.class);
+    NewcozeApiException ex1 = (NewcozeApiException) ts1.errors().get(0);
+    assertEquals(4100, ex1.getCode());
+    assertEquals("chat string code", ex1.getMsg());
+    assertEquals("chat-det-log", ex1.getLogID());
+
+    String sse2 =
+        "event: error\ndata: {\"error_code\":\"4200\",\"error_message\":\"chat str error_code\",\"logid\":\"chat-top-log\",\"debug_url\":\"http://d/c\"}\n\n";
+    when(chatAPI.stream(any(), any()))
+        .thenAnswer(
+            inv ->
+                Calls.response(
+                    Response.success(
+                        ResponseBody.create(MediaType.parse("text/event-stream"), sse2),
+                        Headers.of("Content-Type", "text/event-stream"))));
+
+    TestSubscriber<ChatEvent> ts2 = new TestSubscriber<>();
+    chatService.stream(req).subscribe(ts2);
+    assertTrue(ts2.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    ts2.assertError(NewcozeApiException.class);
+    NewcozeApiException ex2 = (NewcozeApiException) ts2.errors().get(0);
+    assertEquals(4200, ex2.getCode());
+    assertEquals("chat str error_code", ex2.getMsg());
+    assertEquals("chat-top-log", ex2.getLogID());
+
+    TestSubscriber<ChatEvent> tsOff = new TestSubscriber<>();
+    chatService.stream(req, false).subscribe(tsOff);
+    assertTrue(tsOff.awaitTerminalEvent(5, TimeUnit.SECONDS));
+    tsOff.assertNoErrors();
+    tsOff.assertValueCount(1);
+    assertEquals(ChatEventType.ERROR, tsOff.values().get(0).getEvent());
+    assertEquals(4200, tsOff.values().get(0).getError().getCode());
+    assertEquals("chat str error_code", tsOff.values().get(0).getError().getMsg());
+    assertEquals("chat-top-log", tsOff.values().get(0).getError().getLogid());
+    assertEquals("http://d/c", tsOff.values().get(0).getError().getDebugUrl());
+  }
 }

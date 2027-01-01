@@ -195,5 +195,23 @@ public class HttpErrorContractTest {
     assertEquals(2001, alias.getCode());
     assertEquals("alias error", alias.getMsg());
     assertEquals("lg-alias", alias.getLogID());
+
+    NewcozeApiException stringCodeMessage =
+        Utils.parseHttpErrorException(
+            400,
+            "{\"code\":\"4100\",\"message\":\"string code msg\",\"detail\":{\"logid\":\"lg-str-1\"}}",
+            null);
+    assertEquals(4100, stringCodeMessage.getCode());
+    assertEquals("string code msg", stringCodeMessage.getMsg());
+    assertEquals("lg-str-1", stringCodeMessage.getLogID());
+
+    NewcozeApiException stringErrorCodeErrorMessage =
+        Utils.parseHttpErrorException(
+            422,
+            "{\"error_code\":\"4201\",\"error_message\":\"str error_message\",\"logid\":\"lg-str-2\"}",
+            null);
+    assertEquals(4201, stringErrorCodeErrorMessage.getCode());
+    assertEquals("str error_message", stringErrorCodeErrorMessage.getMsg());
+    assertEquals("lg-str-2", stringErrorCodeErrorMessage.getLogID());
   }
 }

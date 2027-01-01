@@ -31,39 +31,6 @@ public class WorkflowEventError {
   @JsonProperty("logid")
   private String logid;
 
-  private static Integer parseIntNode(JsonNode node) {
-    if (node == null || node.isNull()) {
-      return null;
-    }
-    if (node.isNumber()) {
-      return node.intValue();
-    }
-    if (node.isTextual()) {
-      String text = node.asText().trim();
-      if (!text.isEmpty()) {
-        try {
-          return Integer.parseInt(text);
-        } catch (NumberFormatException ignored) {
-          return null;
-        }
-      }
-    }
-    return null;
-  }
-
-  private static String firstNonEmptyText(JsonNode root, String... fields) {
-    for (String field : fields) {
-      JsonNode node = root.get(field);
-      if (node != null && node.isTextual()) {
-        String text = node.asText();
-        if (!text.isEmpty()) {
-          return text;
-        }
-      }
-    }
-    return null;
-  }
-
   public static WorkflowEventError fromJson(String data) {
     if (data == null || data.trim().isEmpty()) {
       return null;
@@ -78,21 +45,21 @@ public class WorkflowEventError {
       return null;
     }
 
-    Integer code = parseIntNode(root.get("error_code"));
+    Integer code = Utils.parseIntNode(root.get("error_code"));
     if (code == null || code == 0) {
-      Integer alt = parseIntNode(root.get("code"));
+      Integer alt = Utils.parseIntNode(root.get("code"));
       if (alt != null && (alt != 0 || code == null)) {
         code = alt;
       }
     }
 
-    String message = firstNonEmptyText(root, "error_message", "msg", "message");
-    String debugUrl = firstNonEmptyText(root, "debug_url");
-    String logid = firstNonEmptyText(root, "logid");
+    String message = Utils.firstNonEmptyText(root, "error_message", "error_msg", "msg", "message");
+    String debugUrl = Utils.firstNonEmptyText(root, "debug_url");
+    String logid = Utils.firstNonEmptyText(root, "logid");
     if (logid == null) {
       JsonNode detail = root.get("detail");
       if (detail != null && detail.isObject()) {
-        logid = firstNonEmptyText(detail, "logid");
+        logid = Utils.firstNonEmptyText(detail, "logid");
       }
     }
 

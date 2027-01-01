@@ -89,11 +89,52 @@ public class Utils {
   }
 
   /**
+   * Parses an integer from a JSON node that may be either numeric or a numeric string (e.g.
+   * {@code 4100} or {@code "4100"}). Returns {@code null} if absent, null, or not a valid integer.
+   */
+  public static Integer parseIntNode(JsonNode node) {
+    if (node == null || node.isNull()) {
+      return null;
+    }
+    if (node.isNumber()) {
+      return Integer.valueOf(node.intValue());
+    }
+    if (node.isTextual()) {
+      String text = node.asText().trim();
+      if (!text.isEmpty()) {
+        try {
+          return Integer.valueOf(Integer.parseInt(text));
+        } catch (NumberFormatException ignored) {
+          return null;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Returns the first non-empty textual value among the given field names, or {@code null}. */
+  public static String firstNonEmptyText(JsonNode root, String... fields) {
+    if (root == null || !root.isObject()) {
+      return null;
+    }
+    for (String field : fields) {
+      JsonNode node = root.get(field);
+      if (node != null && node.isTextual()) {
+        String text = node.asText();
+        if (!text.isEmpty()) {
+          return text;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
    * Builds a {@link NewcozeApiException} from a non-2xx HTTP response body, shared by non-streaming
-   * and streaming error paths. A valid JSON envelope carrying both `code` and `msg` keeps its
-   * business code (falling back to the HTTP status only when `code` is not numeric) and clean
-   * message string; otherwise it falls back to the HTTP status code and a truncated plain-text
-   * snippet.
+   * and streaming error paths. A valid JSON envelope carrying `code`/`error_code` or
+   * `msg`/`error_msg`/`error_message`/`message` keeps its business code (supporting both numeric
+   * and numeric string values, falling back to the HTTP status when absent or 0) and clean message
+   * string; otherwise it falls back to the HTTP status code and a truncated plain-text snippet.
    */
   public static NewcozeApiException parseHttpErrorException(
       int httpStatus, String body, String headerLogID) {
@@ -110,38 +151,33 @@ public class Utils {
             && (root.has("code")
                 || root.has("error_code")
                 || root.has("msg")
-                || root.has("error_msg"))) {
+                || root.has("error_msg")
+                || root.has("error_message")
+                || root.has("message"))) {
           parsedEnvelope = true;
-          JsonNode codeNode = root.has("code") ? root.get("code") : root.get("error_code");
-          int parsedCode = (codeNode != null && codeNode.isNumber()) ? codeNode.asInt() : 0;
-          if (parsedCode == 0 && root.has("code") && root.has("error_code")) {
-            JsonNode altCodeNode = root.get("error_code");
-            if (altCodeNode != null && altCodeNode.isNumber()) {
-              parsedCode = altCodeNode.asInt();
+          Integer parsedCode = parseIntNode(root.get("code"));
+          if (parsedCode == null || parsedCode.intValue() == 0) {
+            Integer altCode = parseIntNode(root.get("error_code"));
+            if (altCode != null && altCode.intValue() != 0) {
+              parsedCode = altCode;
             }
           }
-          code = parsedCode != 0 ? Integer.valueOf(parsedCode) : Integer.valueOf(httpStatus);
+          code =
+              (parsedCode != null && parsedCode.intValue() != 0)
+                  ? parsedCode
+                  : Integer.valueOf(httpStatus);
 
-          JsonNode msgNode = root.has("msg") ? root.get("msg") : root.get("error_msg");
-          if (msgNode != null && !msgNode.isNull()) {
-            msg = msgNode.asText();
-          }
-          if ((msg == null || msg.isEmpty()) && root.has("error_msg")) {
-            JsonNode altMsgNode = root.get("error_msg");
-            if (altMsgNode != null && !altMsgNode.isNull()) {
-              msg = altMsgNode.asText();
-            }
-          }
+          msg = firstNonEmptyText(root, "msg", "error_msg", "error_message", "message");
           if (msg == null) {
             msg = "";
           }
 
           JsonNode detail = root.get("detail");
           if (detail != null && detail.isObject()) {
-            JsonNode logNode = detail.get("logid");
-            if (logNode != null && logNode.isTextual()) {
-              detailLogID = logNode.asText();
-            }
+            detailLogID = firstNonEmptyText(detail, "logid");
+          }
+          if (detailLogID == null) {
+            detailLogID = firstNonEmptyText(root, "logid");
           }
         }
       } catch (Exception ignored) {

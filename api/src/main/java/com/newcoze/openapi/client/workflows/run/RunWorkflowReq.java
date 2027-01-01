@@ -21,8 +21,9 @@ public class RunWorkflowReq extends BaseReq {
   private String workflowID;
 
   /**
-   * Workflow input parameters. Accepts either a JSON object map (e.g. `Map<String, Object>`) or a
-   * JSON object string (e.g. `"{\"query\":\"hi\"}"`) as allowed by `/v1/workflows/run`.
+   * Workflow input parameters. Typed as {@code Object} for compatibility with both {@code
+   * Map<String, Object>} and raw JSON {@code String} (e.g. {@code "{\"query\":\"hi\"}"}) accepted
+   * by {@code /v1/workflows/run}.
    */
   @JsonProperty("parameters")
   private Object parameters;
